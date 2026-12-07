@@ -71,13 +71,13 @@ const dateLabel=iso=>String(iso||"").split("-").reverse().join("/");
 const nid=()=>"T"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const TXT={add:"অ্যাড মানি",withdraw:"ক্যাশ আউট",recharge:"রিচার্জ",drive:"ড্রাইভ",send:"ট্রান্সফার",bill:"বিল পেমেন্ট",sale:"বিক্রি",expense:"খরচ"};
 const ST={pending:["পেন্ডিং","p-wait"],approved:["অনুমোদিত","p-ok"],done:["সম্পন্ন","p-ok"],rejected:["বাতিল","p-no"]};
-const LANES=[{k:"add-bkash",l:"বিকাশ অ্যাড মানি",t:"add",m:"বিকাশ"},{k:"add-nagad",l:"নগদ অ্যাড মানি",t:"add",m:"নগদ"},{k:"out-bkash",l:"বিকাশ ক্যাশ আউট",t:"withdraw",m:"বিকাশ"},{k:"out-nagad",l:"নগদ ক্যাশ আউট",t:"withdraw",m:"নগদ"}];
+const LANES=[{k:"add-bkash",l:"বিকাশ অ্যাড মানি",t:"add",m:"বিকাশ"},{k:"add-nagad",l:"নগদ অ্যাড মানি",t:"add",m:"নগদ"},{k:"out-bkash",l:"বিকাশ ক্যাশ আউট",t:"withdraw",m:"বিকাশ"},{k:"out-nagad",l:"নগদ ক্যাশ আউট",t:"withdraw",m:"নগদ"},{k:"add-afc",l:"AFC অ্যাড মানি",t:"add",m:"AFC"},{k:"out-afc",l:"AFC ক্যাশ আউট",t:"withdraw",m:"AFC"}];
 const MKEY={"বিকাশ":"bkash","নগদ":"nagad","রকেট":"rocket","ব্যাংক":"bank"};
 const isReq=x=>x.type==="add"||x.type==="withdraw"||x.type==="recharge"||x.type==="drive";
 const methodOf=x=>x.method||(String(x.note||"").indexOf("নগদ")===0?"নগদ":"বিকাশ");
 
 const S={user:null,err:"",loginEmail:"",loginPass:"",page:"dash",lane:"add-bkash",st:"pending",q:"",
-  users:[],wallets:{},tx:[],hisab:[],settings:{},audit:[],busy:{},modal:null,md:{},subs:[]};
+  users:[],wallets:{},tx:[],hisab:[],settings:{},audit:[],busy:{},modal:null,md:{},subs:[],kyc:[]};
 
 const userOf=uid=>S.users.find(u=>u.id===uid)||{};
 const pending=()=>S.tx.filter(x=>isReq(x)&&x.status==="pending");
@@ -94,6 +94,7 @@ function start(){
   sub(DBX.collection("wallets"),q=>{S.wallets={};q.docs.forEach(d=>{S.wallets[d.id]=d.data().balance||0});render()});
   sub(DBX.collection("wallet_tx"),q=>{S.tx=q.docs.map(d=>({id:d.id,...d.data()}));render()});
   sub(DBX.collection("hisab"),q=>{S.hisab=q.docs.map(d=>({id:d.id,...d.data()}));render()});
+  sub(DBX.collection("kyc"),q=>{S.kyc=q.docs.map(d=>({id:d.id,...d.data()}));render()});
 }
 function stop(){S.subs.forEach(u=>{try{u()}catch(e){}});S.subs=[];S.users=[];S.wallets={};S.tx=[];S.hisab=[];}
 
@@ -312,7 +313,7 @@ function repPage(){
 }
 function settingsPage(){
   const s=S.settings, pay=s.payment||{}, f=s.features||{}, l=s.limits||{}, d=s.daily||{}, a=s.app||{};
-  const payRows=[["bkash","বিকাশ"],["nagad","নগদ"],["rocket","রকেট"],["bank","ব্যাংক অ্যাকাউন্ট"]].map(([k,n])=>
+  const payRows=[["bkash","বিকাশ"],["nagad","নগদ"],["rocket","রকেট"],["afc","AFC"],["bank","ব্যাংক অ্যাকাউন্ট"]].map(([k,n])=>
     `<label>${n} নম্বর</label><input value="${esc((pay[k]||{}).no||"")}" onchange="saveS({'payment.${k}.no':this.value.trim()})"><label>${n} QR ছবি (লিংক)</label><input value="${esc((pay[k]||{}).qr||"")}" placeholder="https://...jpg" onchange="saveS({'payment.${k}.qr':this.value.trim()})"><label>অথবা ফাইল থেকে QR বাছাই করুন</label><input type="file" accept="image/*" onchange="qrFile('${k}',this)">${(pay[k]||{}).qr?`<img src="${esc((pay[k]||{}).qr)}" alt="QR" style="width:110px;height:110px;object-fit:contain;margin-top:6px;border:1px solid #CFE5D6;border-radius:10px">`:""}`).join("");
   const featRows=[["wallet","ওয়ালেট"],["transfer","ট্রান্সফার"],["recharge","রিচার্জ"],["bill","বিল পেমেন্ট"]].map(([k,n])=>
     `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0"><span>${n}</span><button class="btn sm ${f[k]===false?'g':''}" onclick="saveS({'features.${k}':${f[k]===false}})">${f[k]===false?'বন্ধ':'চালু'}</button></div>`).join("");
@@ -342,8 +343,30 @@ function settingsPage(){
 function auditPage(){
   return `<div class="card">${S.audit.length?S.audit.map(a=>`<div style="padding:8px 0;border-bottom:1px solid #eee"><b>${esc(a.act)}</b><div class="muted">${esc(a.who)} · ${esc(a.t)}</div></div>`).join(""):'<div class="muted">এই সেশনে কোনো কার্যক্রম নেই</div>'}</div>`;
 }
-const PAGE={dash,users:usersPage,mfs:mfsPage,tx:txPage,notice:noticePage,rep:repPage,settings:settingsPage,audit:auditPage};
-const TITLE={dash:"ড্যাশবোর্ড",users:"ইউজার ম্যানেজমেন্ট",mfs:"বিকাশ/নগদ রিকোয়েস্ট",tx:"সব লেনদেন",notice:"নোটিশ",rep:"রিপোর্ট ও হিসাব",settings:"সেটিংস ও কন্ট্রোল",audit:"অডিট লগ"};
+const PAGE={kyc:kycPage,dash,users:usersPage,mfs:mfsPage,tx:txPage,notice:noticePage,rep:repPage,settings:settingsPage,audit:auditPage};
+const TITLE={kyc:"NID যাচাই",dash:"ড্যাশবোর্ড",users:"ইউজার ম্যানেজমেন্ট",mfs:"বিকাশ/নগদ রিকোয়েস্ট",tx:"সব লেনদেন",notice:"নোটিশ",rep:"রিপোর্ট ও হিসাব",settings:"সেটিংস ও কন্ট্রোল",audit:"অডিট লগ"};
+
+function kycPage(){
+  const list=(S.kyc||[]).slice().sort((a,b)=>(a.status==="pending"?0:1)-(b.status==="pending"?0:1));
+  const rows=list.map(k=>{
+    const u=userOf(k.uid);
+    const s=k.status==="approved"?["অনুমোদিত","p-ok"]:k.status==="rejected"?["বাতিল","p-no"]:["পেন্ডিং","p-wait"];
+    return `<tr><td><b>${esc(k.name||"—")}</b><div class="muted">${esc(u.name||"")} · ${esc(u.phone||"")}</div></td>
+      <td>${esc(k.nid||"")}</td><td>${esc(k.dob||"")}</td>
+      <td>${k.photo?`<a href="${esc(k.photo)}" target="_blank" rel="noopener"><img src="${esc(k.photo)}" alt="NID" style="width:90px;height:60px;object-fit:cover;border-radius:8px"></a>`:"—"}</td>
+      <td><span class="pill ${s[1]}">${s[0]}</span></td>
+      <td>${k.status==="approved"?"":`<button class="btn sm" onclick="decideKyc('${esc(k.uid)}',true)">অনুমোদন</button> `}${k.status==="rejected"?"":`<button class="btn sm red" onclick="decideKyc('${esc(k.uid)}',false)">বাতিল</button>`}</td></tr>`;
+  }).join("");
+  return `<div class="card" style="background:#FFF8E6;color:#8A5A00">⚠️ NID-এর ছবি ও নাম মিলিয়ে দেখুন। এখন যাচাই ম্যানুয়াল। সরকারি NID যাচাই সেবার চুক্তি হলে স্বয়ংক্রিয় করা যাবে।</div>
+    <div class="card"><div style="overflow:auto"><table><thead><tr><th>নাম</th><th>NID</th><th>জন্মতারিখ</th><th>ছবি</th><th>অবস্থা</th><th>কাজ</th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="muted" style="text-align:center;padding:16px">কোনো আবেদন নেই</td></tr>'}</tbody></table></div></div>`;
+}
+async function decideKyc(uid,ok){
+  try{
+    await DBX.doc("kyc/"+uid).update({status:ok?"approved":"rejected",reviewedAt:new Date().toISOString(),reviewedBy:S.user.email});
+    log((ok?"NID অনুমোদন ":"NID বাতিল ")+(userOf(uid).name||uid));
+    toast(ok?"অনুমোদন হয়েছে":"বাতিল হয়েছে");
+  }catch(e){ alert("কাজটি হয়নি"); }
+}
 
 /* ---------- modal & layout ---------- */
 function wrapModal(inner,wide){ return `<div class="modal" onclick="if(event.target===this)closeM()"><div class="sheet" style="${wide?'max-width:760px':''}">${inner}</div></div>`; }
@@ -379,7 +402,7 @@ function loginView(){
   </div></div>`;
 }
 function shell(){
-  const items=[["dash","📊","ড্যাশবোর্ড"],["users","👥","ইউজার ম্যানেজমেন্ট"],["mfs","📲","বিকাশ/নগদ রিকোয়েস্ট",pending().length],["tx","🧾","সব লেনদেন"],["notice","📢","নোটিশ"],["rep","📈","রিপোর্ট ও হিসাব"],["settings","⚙️","সেটিংস ও কন্ট্রোল"],["audit","📜","অডিট লগ"]];
+  const items=[["dash","📊","ড্যাশবোর্ড"],["users","👥","ইউজার ম্যানেজমেন্ট"],["kyc","🪪","NID যাচাই",(S.kyc||[]).filter(k=>k.status==="pending").length],["mfs","📲","বিকাশ/নগদ রিকোয়েস্ট",pending().length],["tx","🧾","সব লেনদেন"],["notice","📢","নোটিশ"],["rep","📈","রিপোর্ট ও হিসাব"],["settings","⚙️","সেটিংস ও কন্ট্রোল"],["audit","📜","অডিট লগ"]];
   const nav=items.map(([k,i,l,c])=>`<button class="${S.page===k?'on':''}" onclick="go('${k}')">${i} ${l}${c?` <span class="badge">${bn(c)}</span>`:""}</button>`).join("");
   return `<div class="shell">
     <aside><div class="logo"><img src="icons/icon-192.png" alt=""><div style="font-weight:800;font-size:18px;margin-top:6px">আমার গ্রাম</div><div style="font-size:12px;opacity:.85">Super App Admin Panel</div></div>

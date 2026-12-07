@@ -261,6 +261,7 @@ async function startSubs(u){
   if(S.me!==uid) return;
   S.isAdmin=admin;
   const fail=()=>{ S.dbNote="ডেটা সংযোগে সমস্যা"; render(); };
+  SUBS.push(DB.doc("kyc/"+uid).onSnapshot(s=>{ S.kyc=s.exists?s.data():null; render(); },()=>{}));
   SUBS.push((admin?DB.collection("products"):DB.collection("products").where("uid","==",uid)).onSnapshot(q=>{ S.products=q.docs.map(d=>Object.assign({id:d.id},d.data())); render(); },()=>{}));
   SUBS.push(DB.collection("donors").onSnapshot(q=>{ S.donors=q.docs.map(d=>Object.assign({id:d.id},d.data())); render(); },()=>{}));
   SUBS.push(DB.doc("settings/main").onSnapshot(s=>{ if(s.exists) S.settings=Object.assign({},DEF_SETTINGS,s.data()); render(); },()=>{}));
@@ -289,7 +290,7 @@ async function boot(){
 }
 function allPayInfo(){
   const pm=S.settings.payment||{};
-  const rows=[["bkash","বিকাশ"],["nagad","নগদ"],["rocket","রকেট"],["bank","ব্যাংক অ্যাকাউন্ট"]].map(([k,l])=>{
+  const rows=[["bkash","বিকাশ"],["nagad","নগদ"],["rocket","রকেট"],["afc","AFC"],["bank","ব্যাংক অ্যাকাউন্ট"]].map(([k,l])=>{
     const p=pm[k]||{};
     if(!p.no&&!p.qr)return "";
     return `<div class="row" style="align-items:center"><div><div class="t">${l}</div><div class="t" style="font-size:16px">${esc(p.no||"—")}</div></div>${p.qr?`<img src="${esc(p.qr)}" alt="QR" style="width:110px;height:110px;object-fit:contain">`:""}</div>`;
@@ -372,7 +373,7 @@ function profilePage(){
     : `${row("মোবাইল নাম্বার",myPhone(p))}${row("প্যাকেজ সাবস্ক্রাইবার",p.pkg||"Basic")}${row("আবেদনকারীর নাম",p.name)}${row("ইমেইল",p.email)}${row("লিঙ্গ",p.gender)}${row("জন্মতারিখ",p.dob)}${row("বিভাগ / জেলা",p.dept)}`;
   return `<div class="btns"><button class="btn sm g" onclick="S.tab='home';render()">← ফিরে যান</button><button class="btn sm" onclick="S.profEdit=!S.profEdit;render()">${E?"বাতিল":"সম্পাদনা"}</button></div>
     <div style="text-align:center;margin-bottom:14px">${av}${E?`<div style="margin-top:8px"><input type="file" accept="image/*" onchange="profPhotoChosen(this)"><input placeholder="অথবা ছবির লিংক (https://...)" onchange="profPhotoUrl(this.value)" style="margin-top:6px"></div>`:""}</div>
-    ${body}`;
+    ${body}${kycBlock()}`;
 }
 async function saveProfile(){
   if(!DB||!S.me)return;
@@ -398,7 +399,7 @@ const SERVICE_CATS=[["doctor","ডাক্তার"],["pharmacy","ফার্
 const BLOOD_GROUPS=["A+","A-","B+","B-","AB+","AB-","O+","O-"];
 const EMERGENCY=[["999","জাতীয় জরুরি সেবা"],["333","জাতীয় তথ্য ও সেবা"],["109","নারী ও শিশু নির্যাতন প্রতিরোধ"]];
 function svcCatName(k){const c=SERVICE_CATS.find(x=>x[0]===k);return c?c[1]:""}
-function homeGrid(){
+function homeGridOld(){
   const tile=(icon,label,act)=>`<button onclick="${act}" style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 4px;cursor:pointer;color:#000;font-size:13px;font-weight:600;box-shadow:var(--shadow)"><div style="font-size:26px;margin-bottom:4px">${icon}</div>${label}</button>`;
   const row=(title,tiles)=>`<h2 style="margin-top:14px">${title}</h2><div class="svc">${tiles}</div>`;
   return row("মূল সেবা", tile("📱","মোবাইল রিচার্জ","openW('recharge')")+tile("🎁","ড্রাইভ প্যাক","openOffers()")+tile("💵","অ্যাড মানি","openW('add')"))
@@ -626,6 +627,51 @@ function mfsPage(){
     <div class="tabs">${laneTabs}</div><div class="tabs">${stTabs}</div>
     <div class="wrap"><table><thead><tr><th>ইউজার</th><th>TrxID / নম্বর</th><th>পরিমাণ</th><th>তারিখ</th><th>অবস্থা</th><th>কাজ</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
+function quickRow(){
+  const t=(icon,label,act)=>`<button onclick="${act}" style="background:none;border:none;cursor:pointer;color:#1B1B1B;font-size:12px;font-weight:600;padding:4px 0"><div style="width:58px;height:58px;margin:0 auto 6px;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(20,54,92,.12);display:flex;align-items:center;justify-content:center;font-size:24px">${icon}</div>${label}</button>`;
+  return `<h2 style="margin-top:10px">দ্রুত সেবা</h2><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px">
+    ${t("🏦","ব্যাংক ট্রান্সফার","openW('withdraw')")}${t("👛","ওয়ালেট ট্রান্সফার","openW('send')")}${t("📱","মোবাইল রিচার্জ","openW('recharge')")}${t("➕","অ্যাড মানি","openW('add')")}
+    ${t("📒","খাতা ট্রান্সফার","S.tab='dues';render()")}${t("💰","কালেকশন","S.tab='dues';render()")}${t("🔳","QR কোড","openQR()")}${t("💡","বিল পেমেন্ট","openW('bill')")}
+  </div>`;
+}
+function homeGrid(){ return quickRow()+homeGridOld(); }
+function openQR(){ S.qrModal=true; render(); }
+function qrModal(){
+  return `<div class="modal c" onclick="if(event.target===this){S.qrModal=false;render()}"><div class="sheet"><h3>পেমেন্ট QR ও নম্বর</h3>${allPayInfo()}<div style="text-align:right;margin-top:10px"><button class="btn g" onclick="S.qrModal=false;render()">বন্ধ করুন</button></div></div></div>`;
+}
+function kycBlock(){
+  const k=S.kyc||null;
+  if(k&&k.status==="approved") return `<div class="card" style="border-left:4px solid #1E8E3E"><b>✅ NID যাচাই সম্পন্ন</b><div class="muted">পেমেন্ট ওয়ালেট সক্রিয় আছে।</div></div>`;
+  if(k&&k.status==="pending") return `<div class="card"><b>⏳ NID যাচাই চলছে</b><div class="muted">এডমিন যাচাই করলে পেমেন্ট ওয়ালেট সক্রিয় হবে।</div></div>`;
+  return `<div class="card">${k&&k.status==="rejected"?'<div style="color:#C62828;margin-bottom:6px">আগের আবেদন বাতিল হয়েছে, আবার জমা দিন।</div>':""}<b>NID যাচাই (পেমেন্ট ওয়ালেট চালুর জন্য)</b>
+    <label>NID নম্বর (১০, ১৩ বা ১৭ সংখ্যা)</label><input id="kyc-nid" inputmode="numeric">
+    <label>NID-এ যেমন নাম</label><input id="kyc-name">
+    <label>জন্মতারিখ</label><input id="kyc-dob" type="date">
+    <label>NID-এর সামনের ছবি</label><input type="file" accept="image/*" onchange="kycPhoto(this)">
+    <label>অথবা ছবির লিংক</label><input id="kyc-url" placeholder="https://...jpg">
+    <button class="btn" style="margin-top:10px" onclick="submitKyc()">যাচাইয়ের জন্য জমা দিন</button></div>`;
+}
+let KYC_IMG="";
+async function kycPhoto(input){
+  const f=input.files&&input.files[0]; if(!f) return;
+  try{ KYC_IMG=await fileToDataUrl(f,700,0.8); toast("ছবি প্রস্তুত"); }
+  catch(e){ alert("ছবি পড়া যায়নি"); }
+}
+async function submitKyc(){
+  const no=(document.getElementById("kyc-nid").value||"").replace(/\s/g,"");
+  const name=(document.getElementById("kyc-name").value||"").trim();
+  const dob=document.getElementById("kyc-dob").value;
+  const photo=KYC_IMG||(document.getElementById("kyc-url").value||"").trim();
+  if(!/^\d{10}$|^\d{13}$|^\d{17}$/.test(no)) return alert("NID নম্বর ১০, ১৩ বা ১৭ সংখ্যার হতে হবে");
+  if(!name) return alert("NID-এর নাম লিখুন");
+  if(!dob) return alert("জন্মতারিখ দিন");
+  if(!photo) return alert("NID-এর ছবি দিন");
+  if(!DB||!S.me) return;
+  try{
+    await DB.doc("kyc/"+S.me).set({uid:S.me,nid:no,name,dob,photo,status:"pending",submittedAt:new Date().toISOString()});
+    KYC_IMG=""; toast("যাচাইয়ের জন্য জমা হয়েছে");
+  }catch(e){ alert("জমা হয়নি"); }
+}
 function logout(){ if(AUTH) AUTH.signOut(); }
 const DEF_SETTINGS={features:{wallet:true,transfer:true,recharge:true,bill:true},limits:{daily:50000,perTx:10000},maintenance:false,shopName:"",notice:{text:"",at:""}};
 async function seedSettings(){ try{ const s=await DB.doc("settings/main").get(); if(!s.exists) await DB.doc("settings/main").set(DEF_SETTINGS); }catch(e){ console.warn(e); } }
@@ -643,6 +689,7 @@ async function registerMe(){
 function gateCheck(type,amount,direct){
   const f=S.settings.features||{}, lim=S.settings.limits||{};
   if(S.settings.maintenance) return "এখন রক্ষণাবেক্ষণ চলছে, পরে চেষ্টা করুন।";
+  if(!(S.kyc&&S.kyc.status==="approved")) return "পেমেন্ট চালু করতে প্রোফাইলে NID যাচাই সম্পন্ন করুন।";
   if(f.wallet===false) return "ওয়ালেট সেবা এখন বন্ধ আছে।";
   const feat={send:"transfer",recharge:"recharge",bill:"bill"}[type];
   if(feat&&f[feat]===false) return TXT[type]+" এখন বন্ধ আছে।";
@@ -678,7 +725,7 @@ function pinModalView(){
 }
 function isReq(x){return x.type==="add"||x.type==="withdraw"||x.type==="recharge"||x.type==="drive"}
 function payInfo(m){
-  const key={"বিকাশ":"bkash","নগদ":"nagad","রকেট":"rocket","ব্যাংক":"bank"}[m];
+  const key={"বিকাশ":"bkash","নগদ":"nagad","রকেট":"rocket","AFC":"afc","ব্যাংক":"bank"}[m];
   if(!key)return "";
   const p=(S.settings.payment||{})[key]||{};
   if(!p.no&&!p.qr)return `<div class="muted" style="margin-top:8px">এডমিন এখনো ${m} নম্বর যোগ করেনি।</div>`;
@@ -1053,7 +1100,7 @@ async function doDebit(type,amount,note,to){
   await DB.doc("wallet_tx/"+id).set({type,amount,note,to:to||"",status:"done",date:today(0),uid:S.me});
   return true;
 }
-const MKEY={"বিকাশ":"bkash","নগদ":"nagad","রকেট":"rocket","ব্যাংক":"bank"};
+const MKEY={"বিকাশ":"bkash","নগদ":"nagad","রকেট":"rocket","AFC":"afc","ব্যাংক":"bank"};
 async function request(type,amount,note,to,method){
   const gate=gateCheck(type,amount,false); if(gate){ alert(gate); return false }
   if(!needDb())return false;
@@ -1151,15 +1198,20 @@ const TABS={
   products:()=>productsPage(),
   emergency:()=>emergencyPage(),
   profile:()=>profilePage(),
-  home:()=>{const t=hisabTotals();return `${noticeTicker()}${sosCard()}${profileCard()}${adsBanner()}${clockCard()}
+  home:()=>{
+    const todayIn=S.tx.filter(x=>x.type==="add"&&x.status==="approved"&&x.date===today(0)).reduce((a,b)=>a+b.amount,0);
+    return `${noticeTicker()}
     ${walletBar()}
-    <div class="mini4">
-      <div class="card stat"><small>ক্যাশ ব্যালেন্স</small><b>${taka(t.cash)}</b></div>
-      <div class="card stat"><small>মোট বাকি</small><b>${taka(t.due)}</b></div>
-    </div>
-    ${homeGrid()}${emergencyCard()}
-    <h2>সাম্প্রতিক ওয়ালেট লেনদেন</h2>
-    <div class="card">${walletRows(myTx().slice(0,4))}</div>`},
+    ${adsBanner()}
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px"><span class="t">আজ অ্যাড মানি পেলাম</span><b style="color:#1E8E3E">${taka(todayIn)}</b></div>
+    ${homeGrid()}
+    ${sosCard()}
+    ${profileCard()}
+    ${clockCard()}
+    ${emergencyCard()}
+    <h2>সাম্প্রতিক লেনদেন</h2>
+    <div class="card">${walletRows(myTx().slice(0,6))}</div>`;
+  },
   sales:()=>{const list=S.hisab.filter(x=>x.type==="sale"||x.type==="expense").slice().reverse();return `
     <div class="btns"><button class="btn" onclick="openH('sale')">+ বিক্রি</button><button class="btn g" onclick="openH('expense')">+ খরচ</button></div>
     <div class="card">${hisabRows(list)}</div>`},
@@ -1242,7 +1294,7 @@ function walletModal(){
     send:`<label>প্রাপকের ওয়ালেট নম্বর</label><input type="tel" value="${esc(f.to||"")}" oninput="S.wform.to=this.value">`,
     recharge:`<label>অপারেটর</label><select onchange="S.wform.op=this.value">${["গ্রামীণফোন","রবি","এয়ারটেল","বাংলালিংক"].map(o=>`<option ${o===(f.op||"গ্রামীণফোন")?'selected':''}>${o}</option>`).join("")}</select><label>মোবাইল নম্বর</label><input type="tel" value="${esc(f.to||"")}" oninput="S.wform.to=this.value">`,
     bill:`<label>বিলের ধরন</label><select onchange="S.wform.op=this.value">${["বিদ্যুৎ","গ্যাস","পানি","ইন্টারনেট"].map(o=>`<option ${o===(f.op||"বিদ্যুৎ")?'selected':''}>${o}</option>`).join("")}</select><label>গ্রাহক নম্বর</label><input value="${esc(f.to||"")}" oninput="S.wform.to=this.value">`,
-    add:`<label>মাধ্যম বেছে নিন</label><div class="types">${["বিকাশ","নগদ","রকেট","ব্যাংক"].map(o=>`<button class="${m===o?'on':''}" onclick="S.wform.method='${o}';render()">${o}</button>`).join("")}</div>${payInfo(m)}<label>${m==="ব্যাংক"?"ট্রান্সফার রেফারেন্স":"ট্রানজেকশন আইডি (TrxID)"}</label><input value="${esc(f.to||"")}" oninput="S.wform.to=this.value">`,
+    add:`<label>মাধ্যম বেছে নিন</label><div class="types">${["বিকাশ","নগদ","রকেট","AFC","ব্যাংক"].map(o=>`<button class="${m===o?'on':''}" onclick="S.wform.method='${o}';render()">${o}</button>`).join("")}</div>${payInfo(m)}<label>${m==="ব্যাংক"?"ট্রান্সফার রেফারেন্স":"ট্রানজেকশন আইডি (TrxID)"}</label><input value="${esc(f.to||"")}" oninput="S.wform.to=this.value">`,
     withdraw:`<label>কোথায় পাঠাবেন</label><select onchange="S.wform.method=this.value">${["বিকাশ","নগদ","ব্যাংক"].map(o=>`<option ${o===m?'selected':''}>${o}</option>`).join("")}</select><label>নম্বর / অ্যাকাউন্ট</label><input value="${esc(f.to||"")}" oninput="S.wform.to=this.value">`
   }[k]||"";
   const title={send:"ট্রান্সফার",recharge:"মোবাইল রিচার্জ",bill:"বিল পেমেন্ট",add:"অ্যাড মানি রিকুয়েস্ট",withdraw:"উইথড্র রিকুয়েস্ট"}[k];
@@ -1436,7 +1488,7 @@ function settingsPage(){
     <div class="card"><div class="row"><div><div class="t">ড্যাশবোর্ডে দোকান হিসাব</div><div class="s">নগদ, বাকি ও বিক্রি এডমিন ড্যাশবোর্ডে দেখাবে</div></div><div class="toggle ${(S.settings.features||{}).dashHisab===false?'':'on'}" onclick="${S.auth.role==="super"?'toggleDashHisab()':'noPerm()'}"></div></div></div>
     ${devCard()}${servicesCard()}${dailyCard()}${adsCard()}${appUpdCard()}
     ${offersCard()}
-    <div class="card"><div class="t" style="margin-bottom:6px">পেমেন্ট নম্বর ও QR (অ্যাড মানি)</div>${[["bkash","বিকাশ"],["nagad","নগদ"],["rocket","রকেট"],["bank","ব্যাংক অ্যাকাউন্ট"]].map(([k,l])=>{const p=(S.settings.payment||{})[k]||{};return `<label>${l} নম্বর</label><input value="${esc(p.no||"")}" onchange="savePay('${k}','no',this.value)">${k!=="bank"?`<label>${l} QR ছবি</label><input type="file" accept="image/*" onchange="uploadQr('${k}',this)"><input placeholder="অথবা QR-এর ছবির লিংক (https://...)" value="${esc(p.qr&&!String(p.qr).startsWith('data:')?p.qr:'')}" onchange="savePay('${k}','qr',this.value.trim())" style="margin-top:6px">${p.qr?'<div class="muted">QR যুক্ত আছে</div>':""}`:""}`}).join("")}</div>
+    <div class="card"><div class="t" style="margin-bottom:6px">পেমেন্ট নম্বর ও QR (অ্যাড মানি)</div>${[["bkash","বিকাশ"],["nagad","নগদ"],["rocket","রকেট"],["afc","AFC"],["bank","ব্যাংক অ্যাকাউন্ট"]].map(([k,l])=>{const p=(S.settings.payment||{})[k]||{};return `<label>${l} নম্বর</label><input value="${esc(p.no||"")}" onchange="savePay('${k}','no',this.value)">${k!=="bank"?`<label>${l} QR ছবি</label><input type="file" accept="image/*" onchange="uploadQr('${k}',this)"><input placeholder="অথবা QR-এর ছবির লিংক (https://...)" value="${esc(p.qr&&!String(p.qr).startsWith('data:')?p.qr:'')}" onchange="savePay('${k}','qr',this.value.trim())" style="margin-top:6px">${p.qr?'<div class="muted">QR যুক্ত আছে</div>':""}`:""}`}).join("")}</div>
     <div class="card"><label>অ্যাপের নাম (ইউজারদের হেডারে দেখাবে)</label><input value="${esc(S.settings.shopName||"")}" placeholder="ব্রাদার্স টেলিকম" onchange="saveSettings({shopName:this.value.trim()})"></div>
   </div>`;
 }
@@ -1471,7 +1523,7 @@ function auditPage(){return `<div class="card">${S.audit.map(a=>`<div class="row
 function render(){
   document.body.className=S.theme+(S.mode==="admin"?" admin":"");
   const bar="";
-  document.getElementById("app").innerHTML = bar + (S.mode==="app"?appRoot():adminRoot()) + (S.toast?toastView():"") + (S.pmodal?productModal():"") + (S.smodal?sellModal():"") + (S.locked&&S.mode==="app"?lockOverlay():"") + (S.omodal?offersModal():"") + (S.pinModal?pinModalView():"") + (S.mode==="app"&&needUpdate()?updModal():"");
+  document.getElementById("app").innerHTML = bar + (S.mode==="app"?appRoot():adminRoot()) + (S.toast?toastView():"") + (S.pmodal?productModal():"") + (S.smodal?sellModal():"") + (S.locked&&S.mode==="app"?lockOverlay():"") + (S.omodal?offersModal():"") + (S.qrModal?qrModal():"") + (S.pinModal?pinModalView():"") + (S.mode==="app"&&needUpdate()?updModal():"");
 }
 function setMode(m){S.mode=m;render();window.scrollTo(0,0)}
 
