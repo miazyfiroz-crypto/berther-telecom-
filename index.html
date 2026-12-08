@@ -14,16 +14,18 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:"Noto Sans Bengali","Kalpurush",system-ui,sans-serif;background:linear-gradient(180deg,#EAF6EE 0%,#F7FBF8 55%,#FFFFFF 100%);color:#12261A;min-height:100vh}
-.wrap{max-width:980px;margin:0 auto;padding:16px 16px 40px}
+body{margin:0;font-family:"Noto Sans Bengali","Kalpurush",system-ui,sans-serif;background:linear-gradient(180deg,#EAF6EE 0%,#F7FBF8 55%,#FFFFFF 100%);color:#12261A;min-height:100vh;padding-bottom:96px}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
 .top{background:linear-gradient(135deg,#1E8E3E,#0B5D2E);color:#fff;border-radius:24px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 12px 30px rgba(11,93,46,.25)}
-.logout{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:8px 14px;cursor:pointer;font-family:inherit;font-size:14px}
+.bell{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:20px}
 .bal{margin-top:14px;background:linear-gradient(160deg,#0B5D2E,#0A4A25);border:2px solid #D4AF37;color:#fff;border-radius:24px;padding:20px;box-shadow:0 12px 26px rgba(11,61,32,.3)}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 @media(min-width:760px){.grid{gap:18px}}
 .tile{background:#fff;border-radius:22px;padding:16px 6px;text-align:center;text-decoration:none;color:#12261A;box-shadow:0 8px 20px rgba(20,90,50,.08);border:1px solid #E1F0E6;transition:transform .15s,box-shadow .15s}
 .tile:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(20,90,50,.15)}
-.ico{width:60px;height:60px;border-radius:50%;margin:0 auto 8px;background:linear-gradient(135deg,#E8F7EC,#CFEBD8);display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:inset 0 0 0 1px #BFE3CB}
+.ico{width:60px;height:60px;border-radius:50%;margin:0 auto 8px;background:linear-gradient(135deg,#E8F7EC,#CFEBD8);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px #BFE3CB}
+.ico svg,.nav svg{width:30px;height:30px;stroke:#1E8E3E;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tile b{font-size:12.5px;line-height:1.35;display:block}
 .card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 8px 22px rgba(20,90,50,.07);border:1px solid #E1F0E6;margin-top:14px}
 h2{font-size:16px;margin:20px 4px 6px;color:#0B5D2E}
@@ -32,7 +34,7 @@ h2{font-size:16px;margin:20px 4px 6px;color:#0B5D2E}
 label{display:block;font-size:13px;color:#4A6355;margin:12px 0 6px}
 input,select{width:100%;padding:13px;border:1.5px solid #CFE5D6;border-radius:14px;font-size:15px;font-family:inherit;background:#fff}
 input:focus,select:focus{outline:none;border-color:#1E8E3E;box-shadow:0 0 0 3px rgba(30,142,62,.15)}
-.btn{width:100%;margin-top:16px;background:linear-gradient(135deg,#2FB24F,#1E8E3E);color:#fff;border:none;border-radius:16px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(30,142,62,.3);font-family:inherit}
+.btn{width:100%;margin-top:16px;background:linear-gradient(135deg,#2FB24F,#1E8E3E);color:#fff;border:none;border-radius:16px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(30,142,62,.3);font-family:inherit;text-align:center;display:block;text-decoration:none}
 .btn.gh{background:#fff;color:#0B5D2E;border:1.5px solid #1E8E3E;box-shadow:none}
 .back{color:#0B5D2E;text-decoration:none;font-weight:700;display:inline-block;margin:4px 0 10px}
 .pill{font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;display:inline-block;margin-top:4px}
@@ -41,15 +43,23 @@ input:focus,select:focus{outline:none;border-color:#1E8E3E;box-shadow:0 0 0 3px 
 .tog button{flex:1 1 90px;border:1.5px solid #CFE5D6;background:#fff;border-radius:12px;padding:10px 6px;font-family:inherit;cursor:pointer;font-weight:600;color:#2C4A39;font-size:14px}
 .tog button.on{background:#1E8E3E;color:#fff;border-color:#1E8E3E}
 .muted{color:#6B7A70;font-size:13px}
-.tabs{display:flex;gap:8px;margin-bottom:6px}
-.tabs button{flex:1;border:none;background:#EEF5F0;border-radius:12px;padding:10px;font-family:inherit;font-weight:700;color:#2C4A39;cursor:pointer}
-.tabs button.on{background:#1E8E3E;color:#fff}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#12261A;color:#fff;padding:12px 18px;border-radius:14px;z-index:99;box-shadow:0 10px 24px rgba(0,0,0,.25);max-width:90%;text-align:center}
+.tabs{display:flex;gap:8px;margin:14px 0 6px}
+.tabs button,.tabs a{flex:1;border:none;background:#EEF5F0;border-radius:12px;padding:10px;font-family:inherit;font-weight:700;color:#2C4A39;cursor:pointer;text-align:center;text-decoration:none;font-size:14px}
+.tabs .on,.tabs button.on{background:#1E8E3E;color:#fff}
+.qk{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:#12261A;font-size:12px;font-weight:600;background:#fff;border-radius:18px;padding:12px 4px;border:1px solid #E1F0E6}
+.qk .ico{width:48px;height:48px;margin:0}
+.qk .ico svg{width:24px;height:24px}
+.avatar{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#FFD54F,#F5B700);color:#12261A;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;flex-shrink:0}
+.qr{display:flex;justify-content:center;margin:12px 0}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#12261A;color:#fff;padding:12px 18px;border-radius:14px;z-index:99;box-shadow:0 10px 24px rgba(0,0,0,.25);max-width:90%;text-align:center}
 .center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(160deg,#0B5D2E,#1E8E3E)}
 .authbox{background:#fff;border-radius:26px;padding:26px;width:100%;max-width:400px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
-.ico svg{width:30px;height:30px;stroke:#1E8E3E;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.qr{display:flex;justify-content:center;margin:12px 0}
-@media(max-width:380px){.grid{gap:8px}.tile b{font-size:11px}.ico{width:52px;height:52px;font-size:22px}}
+.nav{position:fixed;left:0;right:0;bottom:0;max-width:980px;margin:0 auto;background:#fff;border-top:1px solid #E1F0E6;display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -6px 20px rgba(20,90,50,.08);border-radius:20px 20px 0 0}
+.nav a{flex:1;text-align:center;text-decoration:none;color:#5C7A67;font-size:12px;font-weight:600;padding:4px 0}
+.nav a svg{display:block;margin:0 auto 3px}
+.nav a.on{color:#0B5D2E}
+.nav a.on svg{stroke:#0B5D2E;fill:#E8F7EC}
+@media(max-width:380px){.grid{gap:8px}.tile b{font-size:11px}.ico{width:52px;height:52px}.ico svg{width:26px;height:26px}}
 </style>
 </head>
 <body>
@@ -81,20 +91,36 @@ const PM={"বিকাশ":"bkash","নগদ":"nagad","রকেট":"rocket",
 const OPS=["GP","Robi","Airtel","Banglalink","Teletalk","Skitto","Brilliant"];
 const BILLS=["বিদ্যুৎ","পানি","ইন্টারনেট","গ্যাস"];
 const SERVICES=[
-  {k:"bank",i:"🏦",t:"ব্যাংক ট্রান্সফার",h:["withdraw"]},
-  {k:"wallet",i:"💰",t:"ওয়ালেট ট্রান্সফার",h:["send"]},
-  {k:"recharge",i:"📱",t:"মোবাইল রিচার্জ",h:["recharge"]},
-  {k:"add",i:"💵",t:"অ্যাড মানি (টাকা যোগ করুন)",h:["add"]},
-  {k:"tally",i:"🔄",t:"টালি ট্রান্সফার",h:["tally"]},
-  {k:"collect",i:"💸",t:"কালেকশন (টাকা সংগ্রহ)",h:["collect"]},
-  {k:"qr",i:"▦",t:"কিউআর কোড",h:[]},
-  {k:"bill",i:"💡",t:"বিল পেমেন্ট",h:["bill"]}
+  {k:"bank",t:"ব্যাংক ট্রান্সফার"},{k:"wallet",t:"ওয়ালেট ট্রান্সফার"},
+  {k:"recharge",t:"মোবাইল রিচার্জ"},{k:"add",t:"অ্যাড মানি (টাকা যোগ করুন)"},
+  {k:"tally",t:"টালি ট্রান্সফার"},{k:"collect",t:"কালেকশন (টাকা সংগ্রহ)"},
+  {k:"qr",t:"কিউআর কোড"},{k:"bill",t:"বিল পেমেন্ট"}
 ];
 const TYPES={add:"অ্যাড মানি",withdraw:"ব্যাংক ট্রান্সফার",send:"ওয়ালেট ট্রান্সফার",tally:"টালি ট্রান্সফার",recharge:"মোবাইল রিচার্জ",collect:"কালেকশন",bill:"বিল পেমেন্ট"};
 const STS={pending:["অপেক্ষমাণ","wait"],approved:["সম্পন্ন","ok"],done:["সম্পন্ন","ok"],rejected:["বাতিল","no"]};
 
-const U={me:null,prof:null,profLoaded:false,bal:0,tx:[],kyc:null,settings:{},subs:[],busy:false,err:"",mode:"login",
-  a:{phone:"",pin:"",name:""},f:{}};
+/* our own line icons (not copied from any other app) */
+const ICONS={
+  bank:'<svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8"/><path d="M3 20h18"/></svg>',
+  wallet:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h2.5"/><path d="M7 6V5a1 1 0 011-1h9"/></svg>',
+  recharge:'<svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/><path d="M10 7l2-2 2 2"/></svg>',
+  add:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M12 9.5v5M9.5 12h5"/></svg>',
+  tally:'<svg viewBox="0 0 24 24"><path d="M4 8h12l-3-3"/><path d="M20 16H8l3 3"/></svg>',
+  collect:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9 13.5l3 3 3-3"/></svg>',
+  qr:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 17v4M14 20h3"/></svg>',
+  bill:'<svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 00-3.5 10.9c.6.5.9 1.1.9 1.8V17h5.2v-1.3c0-.7.3-1.3.9-1.8A6 6 0 0012 3z"/><path d="M9.5 21h5"/></svg>'
+};
+const NAV={
+  home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>',
+  cash:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><circle cx="12" cy="12.5" r="2.5"/></svg>',
+  qr:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 17v4M14 20h3"/></svg>',
+  wallet:'<svg viewBox="0 0 24 24"><path d="M4 7h14a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M4 7V6a2 2 0 012-2h11"/><circle cx="16.5" cy="13.5" r="1.2"/></svg>',
+  menu:'<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
+};
+
+const U={me:null,prof:null,profLoaded:false,bal:0,txA:[],txB:[],tx:[],kyc:null,settings:{},subs:[],busy:false,err:"",mode:"login",
+  a:{phone:"",pin:"",name:""},f:{},wf:"all"};
+const SCAN={on:false,stream:null,timer:null};
 
 function phoneOf(){
   if(U.prof&&U.prof.phone) return U.prof.phone;
@@ -104,6 +130,11 @@ function phoneOf(){
 function toast(m){ const d=document.createElement("div"); d.className="toast"; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
 
 /* ---------- live data for the signed-in user ---------- */
+function mergeTx(){
+  const m={};
+  U.txA.concat(U.txB).forEach(x=>{ m[x.id]=x; });
+  U.tx=Object.values(m).sort((a,b)=>a.id<b.id?1:-1);
+}
 function stopSubs(){ U.subs.forEach(u=>{try{u()}catch(e){}}); U.subs=[]; }
 function startSubs(uid){
   stopSubs();
@@ -114,7 +145,10 @@ function startSubs(uid){
   },()=>{ U.profLoaded=true; render(); }));
   U.subs.push(DB.doc("wallets/"+uid).onSnapshot(s=>{ U.bal=s.exists?(s.data().balance||0):0; render(); },()=>{}));
   U.subs.push(DB.collection("wallet_tx").where("uid","==",uid).onSnapshot(q=>{
-    U.tx=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.id<b.id?1:-1); render();
+    U.txA=q.docs.map(d=>({id:d.id,...d.data()})); mergeTx(); render();
+  },()=>{}));
+  U.subs.push(DB.collection("wallet_tx").where("toUid","==",uid).onSnapshot(q=>{
+    U.txB=q.docs.map(d=>({id:d.id,...d.data()})); mergeTx(); render();
   },()=>{}));
   U.subs.push(DB.doc("kyc/"+uid).onSnapshot(s=>{ U.kyc=s.exists?s.data():null; render(); },()=>{}));
   U.subs.push(DB.doc("settings/main").onSnapshot(s=>{ U.settings=s.exists?s.data():{}; render(); },()=>{}));
@@ -147,10 +181,11 @@ async function doRegister(){
   }catch(e){ U.err=(e.code==="auth/email-already-in-use")?"এই নম্বরে আগে অ্যাকাউন্ট আছে":"রেজিস্ট্রেশন হয়নি"; }
   U.busy=false; render();
 }
-function doLogout(){ AUTH.signOut(); location.hash=""; }
+function doLogout(){ stopScan(); AUTH.signOut(); location.hash=""; }
 
-/* ---------- NID check (needed before payment wallet is active) ---------- */
+/* ---------- NID check (needed before money moves) ---------- */
 let KYC_IMG="";
+const kycOk=()=>!!(U.kyc&&U.kyc.status==="approved");
 function fileToDataUrl(file,max,q){
   return new Promise((res,rej)=>{
     const url=URL.createObjectURL(file); const img=new Image();
@@ -186,14 +221,23 @@ async function submitKyc(){
   render();
 }
 
-/* ---------- transactions ---------- */
+/* ---------- money helpers ---------- */
+const IN_T=["add"], OUT_T=["withdraw","recharge","bill"], XFER=["send","tally"];
+// "in" / "out" from my point of view, or null if it does not touch my wallet
+function dirOf(x){
+  if(IN_T.includes(x.type)) return x.uid===U.me?"in":null;
+  if(x.type==="collect") return x.uid===U.me?"in":(x.toUid===U.me?"out":null);
+  if(XFER.includes(x.type)) return x.uid===U.me?"out":(x.toUid===U.me?"in":null);
+  if(OUT_T.includes(x.type)) return x.uid===U.me?"out":null;
+  return null;
+}
+const sumBy=pred=>U.tx.filter(x=>x.status==="approved"&&pred(x)).reduce((a,b)=>a+(b.amount||0),0);
 const amt=()=>{ const a=parseFloat(U.f.amount); return a>0?Math.round(a*100)/100:0; };
 async function findUser(p){
   const q=await DB.collection("users").where("phone","==",p).limit(1).get();
   if(q.empty) return null;
   return {uid:q.docs[0].id,...q.docs[0].data()};
 }
-const kycOk=()=>!!(U.kyc&&U.kyc.status==="approved");
 async function createTx(data){
   if(!kycOk()) return toast("আগে NID যাচাই করুন");
   if(U.busy) return;
@@ -262,6 +306,8 @@ async function submitAdd(){
   catch(e){ toast("এই TrxID আগে ব্যবহার হয়েছে"); }
   U.busy=false; render();
 }
+
+/* ---------- QR code & camera scan ---------- */
 function drawQR(){
   const el=document.getElementById("qrbox");
   if(!el||el.dataset.d) return;
@@ -269,14 +315,54 @@ function drawQR(){
   if(window.QRCode){ new QRCode(el,{text:phoneOf(),width:200,height:200,colorDark:"#0B5D2E",colorLight:"#FFFFFF"}); }
   else { el.textContent=phoneOf(); }
 }
+function downloadQR(){
+  const c=document.querySelector("#qrbox canvas");
+  if(!c) return toast("QR তৈরি হয়নি");
+  const a=document.createElement("a"); a.href=c.toDataURL("image/png"); a.download="my-qr.png"; a.click();
+}
+function msg(t){ const m=document.getElementById("scanmsg"); if(m) m.textContent=t; }
+async function startScan(){
+  if(SCAN.on) return;
+  SCAN.on=true;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ msg("ক্যামেরা চালু করা যাচ্ছে না, নম্বর লিখুন"); return; }
+  try{
+    SCAN.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+    const v=document.getElementById("cam"); if(v){ v.srcObject=SCAN.stream; v.play().catch(()=>{}); }
+  }catch(e){ msg("ক্যামেরার অনুমতি দিন, অথবা নম্বর লিখুন"); return; }
+  if(!("BarcodeDetector" in window)){ msg("এই ব্রাউজারে স্বয়ংক্রিয় স্ক্যান নেই, নম্বর লিখুন"); return; }
+  const det=new BarcodeDetector({formats:["qr_code"]});
+  SCAN.timer=setInterval(async()=>{
+    const v=document.getElementById("cam"); if(!v) return;
+    try{
+      const codes=await det.detect(v);
+      for(const c of codes){
+        const val=(c.rawValue||"").trim();
+        if(PHONE_RE.test(val)){ U.f={phone:val}; stopScan(); location.hash="#/s/wallet"; return; }
+      }
+    }catch(e){}
+  },500);
+}
+function stopScan(){
+  if(SCAN.timer) clearInterval(SCAN.timer);
+  SCAN.timer=null;
+  if(SCAN.stream) SCAN.stream.getTracks().forEach(t=>t.stop());
+  SCAN.stream=null; SCAN.on=false;
+}
+function useScanPhone(){
+  const p=(document.getElementById("sp").value||"").trim();
+  if(!PHONE_RE.test(p)) return toast("সঠিক মোবাইল নম্বর লিখুন");
+  stopScan(); U.f={phone:p}; location.hash="#/s/wallet";
+}
 
 /* ---------- views ---------- */
 function txList(list){
   if(!list.length) return '<div class="muted" style="padding:10px 0">এখনো কোনো লেনদেন নেই</div>';
   return list.map(x=>{
-    const s=STS[x.status]||STS.pending;
+    const d=dirOf(x), s=STS[x.status]||STS.pending;
+    const sign=d==="in"?"+":d==="out"?"-":"";
+    const col=d==="in"?"#1E8E3E":d==="out"?"#C62828":"#12261A";
     return `<div class="row"><div><b>${esc(TYPES[x.type]||x.type)}</b><div class="muted">${esc(x.note||x.to||"")} · ${dateLabel(x.date)}</div></div>
-      <div style="text-align:right"><b>${taka(x.amount)}</b><div><span class="pill ${s[1]}">${s[0]}</span></div></div></div>`;
+      <div style="text-align:right"><b style="color:${col}">${sign}${taka(x.amount)}</b><div><span class="pill ${s[1]}">${s[0]}</span></div></div></div>`;
   }).join("");
 }
 function authView(){
@@ -291,16 +377,11 @@ function authView(){
     <button class="btn" ${U.busy?"disabled":""} onclick="${reg?'doRegister':'doLogin'}()">${reg?"অ্যাকাউন্ট খুলুন":"লগইন করুন"}</button>
   </div></div>`;
 }
-function kycBanner(){
-  if(kycOk()) return "";
-  const pend=U.kyc&&U.kyc.status==="pending";
-  return `<a href="#/kyc" style="display:block;text-decoration:none;color:#12261A;margin-top:14px"><div class="card" style="border-left:4px solid ${pend?'#D4AF37':'#1E8E3E'};display:flex;justify-content:space-between;align-items:center"><div><b>${pend?"NID যাচাই চলছে":"পেমেন্ট চালু করুন"}</b><div class="muted">${pend?"এডমিন যাচাই করলে টাকার সেবা চালু হবে।":"NID যাচাই করলে অ্যাড মানি ও ট্রান্সফার চালু হবে।"}</div></div><span style="font-size:22px;color:#1E8E3E">›</span></div></a>`;
-}
 function kycView(){
   const k=U.kyc;
-  if(k&&k.status==="pending") return `<div class="wrap" style="max-width:520px;padding-top:40px"><div class="card" style="text-align:center"><div style="font-size:44px">⏳</div><b style="font-size:18px">NID যাচাই চলছে</b><div class="muted" style="margin-top:6px">এডমিন যাচাই করলে আপনার পেমেন্ট সেবা চালু হবে।</div></div></div>`;
-  return `<div class="wrap" style="max-width:520px"><a class="back" href="#/">‹ ফিরে যান</a>
-    <div class="top"><div><div style="font-size:13px;opacity:.9">স্বাগতম</div><div style="font-size:19px;font-weight:800">${esc(U.prof?U.prof.name:"")}</div></div><button class="logout" onclick="doLogout()">লগ আউট</button></div>
+  const head=`<a class="back" href="#/">‹ ফিরে যান</a>`;
+  if(k&&k.status==="pending") return `<div class="wrap" style="max-width:520px">${head}<div class="card" style="text-align:center"><div style="font-size:44px">⏳</div><b style="font-size:18px">NID যাচাই চলছে</b><div class="muted" style="margin-top:6px">এডমিন যাচাই করলে আপনার পেমেন্ট সেবা চালু হবে।</div></div></div>`;
+  return `<div class="wrap" style="max-width:520px">${head}
     <div class="card">${k&&k.status==="rejected"?'<div style="color:#C62828;margin-bottom:8px">আগের আবেদন বাতিল হয়েছে, তথ্য ঠিক করে আবার দিন।</div>':""}
       <b style="font-size:17px">NID যাচাই</b><div class="muted">পেমেন্ট সেবা চালু করতে একবার NID যাচাই করতে হবে।</div>
       <label>NID নম্বর (১০, ১৩ বা ১৭ সংখ্যা)</label><input inputmode="numeric" value="${esc(U.f.kNid||"")}" oninput="U.f.kNid=this.value">
@@ -311,35 +392,109 @@ function kycView(){
       <button class="btn" onclick="submitKyc()">যাচাইয়ের জন্য জমা দিন</button>
     </div></div>`;
 }
-function dashView(){
-  const name=(U.prof&&U.prof.name)||"ব্যবহারকারী";
-  const inToday=U.tx.filter(x=>x.type==="add"&&x.status==="approved"&&x.date===today(0)).reduce((a,b)=>a+b.amount,0);
-  const tiles=SERVICES.map(s=>`<a class="tile" href="#/s/${s.k}"><div class="ico">${ICONS[s.k]}</div><b>${s.t}</b></a>`).join("");
-  return `<div class="wrap">
-    <div class="top"><div><div style="font-size:13px;opacity:.9">স্বাগতম</div><div style="font-size:20px;font-weight:800">${esc(name)}</div></div><button class="logout" onclick="doLogout()">লগ আউট</button></div>
-    <div class="bal"><div style="font-size:14px;opacity:.9">একাউন্ট ব্যালেন্স</div><div style="font-size:34px;font-weight:800;margin-top:4px">${taka(U.bal)}</div><div style="font-size:13px;opacity:.85;margin-top:6px">মোবাইল: ${esc(phoneOf())}</div></div>
-    ${kycBanner()}<div class="grid" style="margin-top:16px">${tiles}</div>
-    ${adsBanner()}
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px"><span style="font-weight:600">আজ অ্যাড মানি পেলাম</span><b style="color:#1E8E3E;font-size:18px">${taka(inToday)}</b></div>
-    <h2>সাম্প্রতিক লেনদেন</h2><div class="card">${txList(U.tx.slice(0,6))}</div>
-  </div>`;
+function kycBanner(){
+  if(kycOk()) return "";
+  const pend=U.kyc&&U.kyc.status==="pending";
+  return `<a href="#/kyc" style="display:block;text-decoration:none;color:#12261A;margin-top:14px"><div class="card" style="border-left:4px solid ${pend?'#D4AF37':'#1E8E3E'};display:flex;justify-content:space-between;align-items:center"><div><b>${pend?"NID যাচাই চলছে":"পেমেন্ট চালু করুন"}</b><div class="muted">${pend?"এডমিন যাচাই করলে টাকার সেবা চালু হবে।":"NID যাচাই করলে অ্যাড মানি ও ট্রান্সফার চালু হবে।"}</div></div><span style="font-size:22px;color:#1E8E3E">›</span></div></a>`;
 }
-const ICONS={
-  bank:'<svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8"/><path d="M3 20h18"/></svg>',
-  wallet:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h2.5"/><path d="M7 6V5a1 1 0 011-1h9"/></svg>',
-  recharge:'<svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/><path d="M10 7l2-2 2 2"/></svg>',
-  add:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M12 9.5v5M9.5 12h5"/></svg>',
-  tally:'<svg viewBox="0 0 24 24"><path d="M4 8h12l-3-3"/><path d="M20 16H8l3 3"/></svg>',
-  collect:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9 13.5l3 3 3-3"/></svg>',
-  qr:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 17v4M14 20h3"/></svg>',
-  bill:'<svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 00-3.5 10.9c.6.5.9 1.1.9 1.8V17h5.2v-1.3c0-.7.3-1.3.9-1.8A6 6 0 0012 3z"/><path d="M9.5 21h5"/></svg>'
-};
 function adsBanner(){
   const ads=(U.settings&&U.settings.ads)||[];
   if(!ads.length) return `<div class="card" style="background:linear-gradient(135deg,#1E8E3E,#0B5D2E);color:#fff;text-align:center;border:none"><div style="font-weight:800;font-size:18px">ব্রাদার্স টেলিকম এ স্বাগতম</div><div style="opacity:.9;margin-top:4px">সব সেবা এক অ্যাপে</div></div>`;
   return `<div style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:14px">${ads.map(a=>`<a href="${esc(a.link||'#')}" target="_blank" rel="noopener" style="flex:0 0 100%;scroll-snap-align:start;background:#fff;border-radius:20px;overflow:hidden;text-decoration:none;color:#12261A;border:1px solid #E1F0E6">${a.video?`<video src="${esc(a.video)}" controls playsinline muted preload="metadata" style="width:100%;max-height:300px;display:block;background:#000"></video>`:`<img src="${esc(a.img)}" alt="" style="width:100%;max-height:300px;object-fit:contain;display:block;background:#fff">`}<div style="padding:8px 12px;font-weight:600">${esc(a.text||"")}</div></a>`).join("")}</div>`;
 }
-const pay=()=>(U.settings&&U.settings.payment)||{};
+function homeView(){
+  const name=(U.prof&&U.prof.name)||"ব্যবহারকারী";
+  const todayIn=sumBy(x=>dirOf(x)==="in"&&x.date===today(0));
+  const tiles=SERVICES.map(s=>`<a class="tile" href="#/s/${s.k}"><div class="ico">${ICONS[s.k]}</div><b>${s.t}</b></a>`).join("");
+  return `<div class="wrap">
+    <div class="top"><div><div style="font-size:13px;opacity:.9">স্বাগতম</div><div style="font-size:20px;font-weight:800">${esc(name)}</div></div><div class="bell">🔔</div></div>
+    <div class="bal"><div style="font-size:14px;opacity:.9">একাউন্ট ব্যালেন্স</div><div style="font-size:34px;font-weight:800;margin-top:4px">${taka(U.bal)}</div><div style="font-size:13px;opacity:.85;margin-top:6px">মোবাইল: ${esc(phoneOf())}</div></div>
+    ${kycBanner()}
+    <div class="grid" style="margin-top:16px">${tiles}</div>
+    ${adsBanner()}
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px"><span style="font-weight:600">আজ অ্যাড মানি পেলাম</span><b style="color:#1E8E3E;font-size:18px">${taka(sumBy(x=>x.type==="add"&&x.date===today(0)))}</b></div>
+    <h2>সাম্প্রতিক লেনদেন</h2><div class="card">${txList(U.tx.slice(0,6))}</div>
+  </div>`;
+}
+function cashView(){
+  const tIn=sumBy(x=>dirOf(x)==="in"&&x.date===today(0));
+  const tOut=sumBy(x=>dirOf(x)==="out"&&x.date===today(0));
+  const cat=(label,pred,key)=>{
+    const n=U.tx.filter(x=>x.status==="approved"&&pred(x)).length;
+    return `<a href="#/s/${key}" class="row" style="text-decoration:none;color:inherit"><div><b>${label}</b><div class="muted">${bn(n)}টি লেনদেন</div></div><b>${taka(sumBy(pred))}</b></a>`;
+  };
+  return `<div class="wrap">
+    <div class="bal"><div style="font-size:14px;opacity:.9">বর্তমান ক্যাশ ব্যালেন্স</div><div style="font-size:30px;font-weight:800;margin-top:4px">${taka(U.bal)}</div></div>
+    <div class="grid2">
+      <div class="card" style="text-align:center"><div class="muted">আজ পেলাম</div><b style="color:#1E8E3E;font-size:20px">${taka(tIn)}</b></div>
+      <div class="card" style="text-align:center"><div class="muted">আজ দিলাম</div><b style="color:#C62828;font-size:20px">${taka(tOut)}</b></div>
+    </div>
+    <h2>পেলাম</h2>
+    <div class="card">
+      ${cat("অ্যাড মানি",x=>x.type==="add"&&dirOf(x)==="in","add")}
+      ${cat("কালেকশন পেলাম",x=>x.type==="collect"&&dirOf(x)==="in","collect")}
+      ${cat("ওয়ালেটে এসেছে",x=>XFER.includes(x.type)&&dirOf(x)==="in","wallet")}
+    </div>
+    <h2>দিলাম</h2>
+    <div class="card">
+      ${cat("ব্যাংক ট্রান্সফার",x=>x.type==="withdraw"&&dirOf(x)==="out","bank")}
+      ${cat("ওয়ালেট / টালি ট্রান্সফার",x=>XFER.includes(x.type)&&dirOf(x)==="out","wallet")}
+      ${cat("রিচার্জ ও বিল",x=>(x.type==="recharge"||x.type==="bill")&&dirOf(x)==="out","recharge")}
+    </div>
+    <h2>সাম্প্রতিক লেনদেন</h2><div class="card">${txList(U.tx.slice(0,10))}</div>
+  </div>`;
+}
+function qrView(scan){
+  const todayIn=sumBy(x=>dirOf(x)==="in"&&x.date===today(0));
+  const lim=(U.settings.limits&&U.settings.limits.daily)||0;
+  const tabs=`<div class="tabs"><a class="${!scan?'on':''}" href="#/qr">আমার QR</a><a class="${scan?'on':''}" href="#/qr/scan">QR স্ক্যান</a></div>`;
+  const limit=`<div class="card" style="display:flex;justify-content:space-between;align-items:center"><span class="muted">আজকের জমা / লিমিট</span><b>${taka(todayIn)} / ${lim?taka(lim):"সীমাহীন"}</b></div>`;
+  if(!scan) return `<div class="wrap">${tabs}${limit}
+    <div class="card" style="text-align:center"><div class="muted">অন্যজন এই QR স্ক্যান করে টাকা পাঠাতে পারবেন</div>
+      <div class="qr"><div id="qrbox"></div></div>
+      <div style="font-size:20px;font-weight:800;color:#0B5D2E">${esc(phoneOf())}</div>
+      <button class="btn" onclick="downloadQR()">QR ডাউনলোড করুন</button>
+    </div></div>`;
+  return `<div class="wrap">${tabs}
+    <div class="card" style="text-align:center"><video id="cam" playsinline muted style="width:100%;max-height:340px;border-radius:16px;background:#000"></video>
+      <div id="scanmsg" class="muted" style="margin-top:8px">ক্যামেরায় QR ধরুন</div></div>
+    <div class="card"><label>অথবা নম্বর লিখুন</label><input id="sp" inputmode="numeric" placeholder="01XXXXXXXXX"><button class="btn" onclick="useScanPhone()">ওয়ালেট ট্রান্সফার</button></div>
+  </div>`;
+}
+function walletView(){
+  const f=U.wf||"all";
+  const list=U.tx.filter(x=>f==="all"||(f==="in"&&dirOf(x)==="in")||(f==="out"&&dirOf(x)==="out"));
+  const P=(U.settings&&U.settings.payment)||{};
+  const methods=[["বিকাশ","bkash"],["নগদ","nagad"],["রকেট","rocket"],["AFC","afc"]].map(([l,k])=>{
+    const p=P[k]||{};
+    return p.no?`<div class="row"><div><b>${l}</b><div class="muted">${esc(p.no)}</div></div>${p.qr?`<img src="${esc(p.qr)}" alt="" style="width:54px;height:54px;object-fit:contain;border-radius:8px">`:""}</div>`:"";
+  }).join("")||'<div class="muted">এডমিন এখনো পেমেন্ট নম্বর দেয়নি</div>';
+  const quick=[["add","অ্যাড মানি"],["wallet","ওয়ালেট ট্রান্সফার"],["recharge","রিচার্জ"],["bill","বিল পেমেন্ট"]].map(([k,l])=>`<a class="qk" href="#/s/${k}"><div class="ico">${ICONS[k]}</div>${l}</a>`).join("");
+  return `<div class="wrap">
+    <div class="bal"><div style="font-size:14px;opacity:.9">একাউন্ট ব্যালেন্স</div><div style="font-size:30px;font-weight:800;margin-top:4px">${taka(U.bal)}</div></div>
+    <div class="grid" style="margin-top:14px">${quick}</div>
+    <h2>মোবাইল ব্যাংকিং</h2><div class="card">${methods}</div>
+    <h2>লেনদেন</h2>
+    <div class="tabs"><button class="${f==='all'?'on':''}" onclick="U.wf='all';render()">সব</button><button class="${f==='in'?'on':''}" onclick="U.wf='in';render()">আসা</button><button class="${f==='out'?'on':''}" onclick="U.wf='out';render()">যাওয়া</button></div>
+    <div class="card">${txList(list.slice(0,40))}</div>
+  </div>`;
+}
+function menuView(){
+  const k=U.kyc;
+  const kst=!k?"যাচাই করা হয়নি":k.status==="approved"?"যাচাই সম্পন্ন":k.status==="pending"?"যাচাই চলছে":"বাতিল, আবার জমা দিন";
+  const name=(U.prof&&U.prof.name)||"ব্যবহারকারী";
+  return `<div class="wrap">
+    <div class="card" style="display:flex;align-items:center;gap:14px"><div class="avatar">${esc(name.charAt(0))}</div><div><b style="font-size:18px">${esc(name)}</b><div class="muted">${esc(phoneOf())}</div></div></div>
+    <div class="card">
+      <a class="row" href="#/kyc" style="text-decoration:none;color:inherit"><div><b>NID যাচাই</b><div class="muted">${kst}</div></div><span style="font-size:22px;color:#1E8E3E">›</span></a>
+      <a class="row" href="#/s/add" style="text-decoration:none;color:inherit"><div><b>অ্যাড মানি</b><div class="muted">টাকা যোগ করুন</div></div><span style="font-size:22px;color:#1E8E3E">›</span></a>
+      <a class="row" href="https://wa.me/8801404908632" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div><b>সাপোর্ট</b><div class="muted">হোয়াটসঅ্যাপ: 01404908632</div></div><span style="font-size:22px;color:#1E8E3E">›</span></a>
+      <a class="row" href="#" onclick="doLogout();return false" style="text-decoration:none;color:inherit"><div><b style="color:#C62828">লগ আউট</b></div><span style="font-size:22px;color:#C62828">›</span></a>
+    </div>
+    <div class="muted" style="text-align:center;margin-top:14px">ব্রাদার্স টেলিকম · ভার্সন 2.0</div>
+  </div>`;
+}
+const pay=()=>((U.settings&&U.settings.payment)||{});
 function forms(k){
   const f=U.f;
   const inp=(id,label,ph,mode,type)=>`<label>${label}</label><input type="${type||"text"}" inputmode="${mode||"text"}" value="${esc(f[id]||"")}" placeholder="${ph||""}" oninput="U.f['${id}']=this.value">`;
@@ -362,29 +517,49 @@ function forms(k){
   }
   if(k==="collect") return inp("phone","যার কাছ থেকে নিবেন, তার নম্বর","01XXXXXXXXX","numeric")+inp("amount","পরিমাণ (৳)","0","decimal","number")+inp("note","কারণ (ঐচ্ছিক)")+btn("কালেকশন রিকোয়েস্ট","submitCollect()");
   if(k==="bill") return `<label>বিলের ধরন</label>${tog("bill",BILLS)}`+inp("accNo","গ্রাহক নম্বর","","numeric")+inp("amount","পরিমাণ (৳)","0","decimal","number")+btn("বিল পেমেন্ট রিকোয়েস্ট","submitBill()");
-  if(k==="qr") return `<div class="muted" style="text-align:center">আপনার মোবাইল নম্বরের QR। অন্যজন স্ক্যান করে টাকা পাঠাতে পারবেন।</div><div class="qr"><div id="qrbox"></div></div><div style="text-align:center;font-size:20px;font-weight:800;color:#0B5D2E">${esc(phoneOf())}</div>
-      <button class="btn gh" onclick="navigator.clipboard&&navigator.clipboard.writeText(phoneOf());toast('নম্বর কপি হয়েছে')">নম্বর কপি করুন</button>`;
   return "";
 }
 function servicePage(k){
   const s=SERVICES.find(x=>x.k===k);
-  if(!s) return dashView();
-  const hist=U.tx.filter(x=>s.h.includes(x.type)).slice(0,10);
+  if(!s) return homeView();
+  const hist={bank:["withdraw"],wallet:["send"],tally:["tally"],recharge:["recharge"],add:["add"],collect:["collect"],bill:["bill"]}[k]||[];
+  const list=U.tx.filter(x=>hist.includes(x.type)).slice(0,10);
+  if(k==="qr") return qrView(false);
   return `<div class="wrap">
     <a class="back" href="#/">‹ ফিরে যান</a>
-    <div class="card" style="display:flex;align-items:center;gap:14px"><div class="ico" style="margin:0;width:56px;height:56px;">${ICONS[s.k]}</div><div><div style="font-size:19px;font-weight:800">${s.t}</div><div class="muted">ব্যালেন্স: ${taka(U.bal)}</div></div></div>
-    <div class="card">${forms(k)}</div>
-    ${s.h.length?`<h2>এই সেবার লেনদেন</h2><div class="card">${txList(hist)}</div>`:""}
+    <div class="card" style="display:flex;align-items:center;gap:14px"><div class="ico" style="margin:0;width:56px;height:56px">${ICONS[s.k]}</div><div><div style="font-size:19px;font-weight:800">${s.t}</div><div class="muted">ব্যালেন্স: ${taka(U.bal)}</div></div></div>
+    <div class="card">${kycOk()?forms(k):kycBanner()}</div>
+    ${hist.length?`<h2>এই সেবার লেনদেন</h2><div class="card">${txList(list)}</div>`:""}
   </div>`;
 }
+function navBar(active){
+  const it=[["","home","হোম"],["cash","cash","ক্যাশবক্স"],["qr","qr","QR কোড"],["wallet","wallet","ওয়ালেট"],["menu","menu","মেনু"]];
+  return `<nav class="nav">${it.map(([h,ic,l])=>`<a href="#/${h}" class="${active===h?'on':''}">${NAV[ic]}<div>${l}</div></a>`).join("")}</nav>`;
+}
+
+/* ---------- router ---------- */
 function render(){
   const app=document.getElementById("app");
-  if(!U.me){ app.innerHTML=authView(); return; }
+  if(!U.me){ stopScan(); app.innerHTML=authView(); return; }
   if(!U.profLoaded){ app.innerHTML='<div class="center"><div style="color:#fff;font-size:18px">লোড হচ্ছে...</div></div>'; return; }
   const r=location.hash.replace(/^#\/?/,"");
-  if(r==="kyc"){ app.innerHTML=kycView(); return; }
-  if(r.indexOf("s/")===0){ app.innerHTML=servicePage(r.slice(2)); if(r==="s/qr") drawQR(); }
-  else { app.innerHTML=dashView(); }
+  if(r.indexOf("qr/scan")!==0) stopScan();
+  let page="", active="";
+  if(r==="kyc"){ page=kycView(); active=""; }
+  else if(r.indexOf("s/")===0){ page=servicePage(r.slice(2)); active=r==="s/qr"?"qr":""; }
+  else if(r==="cash"){ page=cashView(); active="cash"; }
+  else if(r==="qr"){ page=qrView(false); active="qr"; }
+  else if(r==="qr/scan"){ page=qrView(true); active="qr"; }
+  else if(r==="wallet"){ page=walletView(); active="wallet"; }
+  else if(r==="menu"){ page=menuView(); active="menu"; }
+  else { page=homeView(); active=""; }
+  app.innerHTML=page+navBar(active);
+  if(r==="qr") drawQR();
+  if(r==="qr/scan"){
+    const v=document.getElementById("cam");
+    if(v&&SCAN.stream&&!v.srcObject){ v.srcObject=SCAN.stream; v.play().catch(()=>{}); }
+    else if(v&&!SCAN.on) startScan();
+  }
 }
 window.addEventListener("hashchange",()=>{ U.f={}; render(); });
 render();
