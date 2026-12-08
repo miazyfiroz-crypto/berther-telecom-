@@ -408,7 +408,7 @@ function homeView(){
   const tiles=SERVICES.map(s=>`<a class="tile" href="#/s/${s.k}"><div class="ico">${ICONS[s.k]}</div><b>${s.t}</b></a>`).join("");
   return `<div class="wrap">
     <div class="top"><div><div style="font-size:13px;opacity:.9">স্বাগতম</div><div style="font-size:20px;font-weight:800">${esc(name)}</div></div><div class="bell">🔔</div></div>
-    <div class="bal"><div style="font-size:14px;opacity:.9">একাউন্ট ব্যালেন্স</div><div style="font-size:34px;font-weight:800;margin-top:4px">${taka(U.bal)}</div><div style="font-size:13px;opacity:.85;margin-top:6px">মোবাইল: ${esc(phoneOf())}</div></div>
+    <div class="card" style="margin-top:14px;display:flex;align-items:center;gap:14px;padding:16px 18px"><div style="width:44px;height:44px;border-radius:50%;background:#1E8E3E;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex-shrink:0">৳</div><div style="flex:1"><div class="muted">একাউন্ট ব্যালেন্স</div><div style="font-size:24px;font-weight:800;color:#12261A">${taka(U.bal)}</div></div><div style="font-size:12px;color:#0B5D2E;font-weight:700">ব্রাদার্স টেলিকম</div></div>
     ${kycBanner()}
     <div class="grid" style="margin-top:16px">${tiles}</div>
     ${adsBanner()}
@@ -462,21 +462,11 @@ function qrView(scan){
   </div>`;
 }
 function walletView(){
-  const f=U.wf||"all";
-  const list=U.tx.filter(x=>f==="all"||(f==="in"&&dirOf(x)==="in")||(f==="out"&&dirOf(x)==="out"));
-  const P=(U.settings&&U.settings.payment)||{};
-  const methods=[["বিকাশ","bkash"],["নগদ","nagad"],["রকেট","rocket"],["AFC","afc"]].map(([l,k])=>{
-    const p=P[k]||{};
-    return p.no?`<div class="row"><div><b>${l}</b><div class="muted">${esc(p.no)}</div></div>${p.qr?`<img src="${esc(p.qr)}" alt="" style="width:54px;height:54px;object-fit:contain;border-radius:8px">`:""}</div>`:"";
-  }).join("")||'<div class="muted">এডমিন এখনো পেমেন্ট নম্বর দেয়নি</div>';
-  const quick=[["add","অ্যাড মানি"],["wallet","ওয়ালেট ট্রান্সফার"],["recharge","রিচার্জ"],["bill","বিল পেমেন্ট"]].map(([k,l])=>`<a class="qk" href="#/s/${k}"><div class="ico">${ICONS[k]}</div>${l}</a>`).join("");
   return `<div class="wrap">
-    <div class="bal"><div style="font-size:14px;opacity:.9">একাউন্ট ব্যালেন্স</div><div style="font-size:30px;font-weight:800;margin-top:4px">${taka(U.bal)}</div></div>
-    <div class="grid" style="margin-top:14px">${quick}</div>
-    <h2>মোবাইল ব্যাংকিং</h2><div class="card">${methods}</div>
-    <h2>লেনদেন</h2>
-    <div class="tabs"><button class="${f==='all'?'on':''}" onclick="U.wf='all';render()">সব</button><button class="${f==='in'?'on':''}" onclick="U.wf='in';render()">আসা</button><button class="${f==='out'?'on':''}" onclick="U.wf='out';render()">যাওয়া</button></div>
-    <div class="card">${txList(list.slice(0,40))}</div>
+    <div class="card" style="margin-top:14px;display:flex;align-items:center;gap:14px;padding:22px 20px">
+      <div style="width:56px;height:56px;border-radius:50%;background:#1E8E3E;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;flex-shrink:0">৳</div>
+      <div><div class="muted">ওয়ালেট ব্যালেন্স</div><div style="font-size:30px;font-weight:800;color:#12261A">${taka(U.bal)}</div></div>
+    </div>
   </div>`;
 }
 function menuView(){
