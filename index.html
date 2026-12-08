@@ -193,7 +193,9 @@ async function findUser(p){
   if(q.empty) return null;
   return {uid:q.docs[0].id,...q.docs[0].data()};
 }
+const kycOk=()=>!!(U.kyc&&U.kyc.status==="approved");
 async function createTx(data){
+  if(!kycOk()) return toast("আগে NID যাচাই করুন");
   if(U.busy) return;
   if(U.settings&&U.settings.maintenance) return toast("সেবা সাময়িক বন্ধ আছে");
   U.busy=true;
@@ -246,6 +248,7 @@ function submitBill(){
   createTx({type:"bill",amount:a,method:U.f.bill,to:acc,note:U.f.bill+" · "+acc});
 }
 async function submitAdd(){
+  if(!kycOk()) return toast("আগে NID যাচাই করুন");
   const a=amt(); if(!a) return toast("সঠিক পরিমাণ লিখুন");
   const m=U.f.m||"বিকাশ";
   const trx=(U.f.trx||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
@@ -288,10 +291,15 @@ function authView(){
     <button class="btn" ${U.busy?"disabled":""} onclick="${reg?'doRegister':'doLogin'}()">${reg?"অ্যাকাউন্ট খুলুন":"লগইন করুন"}</button>
   </div></div>`;
 }
+function kycBanner(){
+  if(kycOk()) return "";
+  const pend=U.kyc&&U.kyc.status==="pending";
+  return `<a href="#/kyc" style="display:block;text-decoration:none;color:#12261A;margin-top:14px"><div class="card" style="border-left:4px solid ${pend?'#D4AF37':'#1E8E3E'};display:flex;justify-content:space-between;align-items:center"><div><b>${pend?"NID যাচাই চলছে":"পেমেন্ট চালু করুন"}</b><div class="muted">${pend?"এডমিন যাচাই করলে টাকার সেবা চালু হবে।":"NID যাচাই করলে অ্যাড মানি ও ট্রান্সফার চালু হবে।"}</div></div><span style="font-size:22px;color:#1E8E3E">›</span></div></a>`;
+}
 function kycView(){
   const k=U.kyc;
   if(k&&k.status==="pending") return `<div class="wrap" style="max-width:520px;padding-top:40px"><div class="card" style="text-align:center"><div style="font-size:44px">⏳</div><b style="font-size:18px">NID যাচাই চলছে</b><div class="muted" style="margin-top:6px">এডমিন যাচাই করলে আপনার পেমেন্ট সেবা চালু হবে।</div></div></div>`;
-  return `<div class="wrap" style="max-width:520px">
+  return `<div class="wrap" style="max-width:520px"><a class="back" href="#/">‹ ফিরে যান</a>
     <div class="top"><div><div style="font-size:13px;opacity:.9">স্বাগতম</div><div style="font-size:19px;font-weight:800">${esc(U.prof?U.prof.name:"")}</div></div><button class="logout" onclick="doLogout()">লগ আউট</button></div>
     <div class="card">${k&&k.status==="rejected"?'<div style="color:#C62828;margin-bottom:8px">আগের আবেদন বাতিল হয়েছে, তথ্য ঠিক করে আবার দিন।</div>':""}
       <b style="font-size:17px">NID যাচাই</b><div class="muted">পেমেন্ট সেবা চালু করতে একবার NID যাচাই করতে হবে।</div>
@@ -310,7 +318,7 @@ function dashView(){
   return `<div class="wrap">
     <div class="top"><div><div style="font-size:13px;opacity:.9">স্বাগতম</div><div style="font-size:20px;font-weight:800">${esc(name)}</div></div><button class="logout" onclick="doLogout()">লগ আউট</button></div>
     <div class="bal"><div style="font-size:14px;opacity:.9">একাউন্ট ব্যালেন্স</div><div style="font-size:34px;font-weight:800;margin-top:4px">${taka(U.bal)}</div><div style="font-size:13px;opacity:.85;margin-top:6px">মোবাইল: ${esc(phoneOf())}</div></div>
-    <div class="grid" style="margin-top:16px">${tiles}</div>
+    ${kycBanner()}<div class="grid" style="margin-top:16px">${tiles}</div>
     ${adsBanner()}
     <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px"><span style="font-weight:600">আজ অ্যাড মানি পেলাম</span><b style="color:#1E8E3E;font-size:18px">${taka(inToday)}</b></div>
     <h2>সাম্প্রতিক লেনদেন</h2><div class="card">${txList(U.tx.slice(0,6))}</div>
@@ -373,8 +381,8 @@ function render(){
   const app=document.getElementById("app");
   if(!U.me){ app.innerHTML=authView(); return; }
   if(!U.profLoaded){ app.innerHTML='<div class="center"><div style="color:#fff;font-size:18px">লোড হচ্ছে...</div></div>'; return; }
-  if(!(U.kyc&&U.kyc.status==="approved")){ app.innerHTML=kycView(); return; }
   const r=location.hash.replace(/^#\/?/,"");
+  if(r==="kyc"){ app.innerHTML=kycView(); return; }
   if(r.indexOf("s/")===0){ app.innerHTML=servicePage(r.slice(2)); if(r==="s/qr") drawQR(); }
   else { app.innerHTML=dashView(); }
 }
