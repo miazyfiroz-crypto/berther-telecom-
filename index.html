@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B5D2E">
-<title>ব্রাদার্স টেলিকম</title>
+<title>সোনালি হিসাব</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -70,6 +70,15 @@ input:focus,select:focus{outline:none;border-color:#1E8E3E;box-shadow:0 0 0 3px 
 .nav a.on{color:#0B5D2E}
 .nav a.on svg{stroke:#0B5D2E;fill:#E8F7EC}
 @media(max-width:380px){.grid{gap:8px}.tile b{font-size:11px}.ico{width:52px;height:52px}.ico svg{width:26px;height:26px}}
+body.blue{background:linear-gradient(180deg,#E6EDFF 0%,#F4F7FF 60%,#FFFFFF 100%)}
+body.blue .top{background:linear-gradient(135deg,#5B7CFF,#2F4FD8);box-shadow:0 12px 30px rgba(47,79,216,.28)}
+body.blue .ico{background:linear-gradient(135deg,#EEF3FF,#D9E3FF);box-shadow:inset 0 0 0 1px #C5D3FF}
+body.blue .ico svg{stroke:#2F4FD8}
+body.blue .tile{border:1px solid #DDE6FF;box-shadow:0 8px 20px rgba(47,79,216,.10)}
+body.blue .tile:hover{box-shadow:0 12px 26px rgba(47,79,216,.18)}
+body.blue .card{border:1px solid #E1E8FF;box-shadow:0 8px 22px rgba(47,79,216,.08)}
+body.blue h2{color:#2F4FD8}
+body.blue .btn{background:linear-gradient(135deg,#5B7CFF,#2F4FD8);box-shadow:0 8px 18px rgba(47,79,216,.3)}
 </style>
 </head>
 <body>
@@ -128,9 +137,11 @@ const NAV={
   menu:'<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
 };
 
-const U={welcomed:false,me:null,biz:[],ledger:[],notes:[],prof:null,profLoaded:false,bal:0,txA:[],txB:[],tx:[],kyc:null,settings:{},subs:[],busy:false,err:"",mode:"login",
+const U={scanPhone:null,welcomed:false,me:null,biz:[],ledger:[],notes:[],prof:null,profLoaded:false,bal:0,txA:[],txB:[],tx:[],kyc:null,settings:{},subs:[],busy:false,err:"",mode:"login",
   a:{phone:"",pin:"",name:""},f:{},wf:"all"};
-const SCAN={on:false,stream:null,timer:null};
+const SCAN={on:false,stream:null,timer:null,ret:""};
+function openScan(){ SCAN.ret=location.hash; location.hash="#/qr/scan"; }
+function backFromScan(){ return SCAN.ret||"#/s/wallet"; }
 const WL={ok:false,at:0,buf:"",err:""};
 const walletUnlocked=()=>WL.ok&&(Date.now()-WL.at<5*60*1000);
 
@@ -174,6 +185,16 @@ AUTH.onAuthStateChanged(u=>{
 });
 
 /* ---------- login & registration (phone + 4-digit PIN) ---------- */
+async function doGoogle(){
+  U.busy=true; U.err=""; render();
+  try{
+    const c=await AUTH.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    const ref=DB.doc("users/"+c.user.uid);
+    const d=await ref.get();
+    if(!d.exists) await ref.set({name:c.user.displayName||"ব্যবহারকারী",phone:"",email:c.user.email||"",blocked:false,createdAt:new Date().toISOString(),provider:"google"});
+  }catch(e){ U.err="Google লগইন হয়নি"; }
+  U.busy=false; render();
+}
 function setErr(m){ U.err=m; render(); }
 async function doLogin(){
   const p=U.a.phone.trim(), pin=U.a.pin.trim();
@@ -353,7 +374,7 @@ async function startScan(){
       const codes=await det.detect(v);
       for(const c of codes){
         const val=(c.rawValue||"").trim();
-        if(PHONE_RE.test(val)){ U.f={phone:val}; stopScan(); location.hash="#/s/wallet"; return; }
+        if(PHONE_RE.test(val)){ U.scanPhone=val; const back=backFromScan(); stopScan(); location.hash=back; return; }
       }
     }catch(e){}
   },500);
@@ -367,7 +388,7 @@ function stopScan(){
 function useScanPhone(){
   const p=(document.getElementById("sp").value||"").trim();
   if(!PHONE_RE.test(p)) return toast("সঠিক মোবাইল নম্বর লিখুন");
-  stopScan(); U.f={phone:p}; location.hash="#/s/wallet";
+  stopScan(); U.scanPhone=p; location.hash=backFromScan();
 }
 
 /* ---------- views ---------- */
@@ -384,7 +405,7 @@ function txList(list){
 function authView(){
   const reg=U.mode==="register";
   return `<div class="center"><div class="authbox">
-    <div style="text-align:center"><img src="icons/icon-192.png" alt="" style="width:84px;height:84px;border-radius:50%;background:#fff"><div style="font-size:20px;font-weight:800;color:#0B5D2E;margin-top:6px">ব্রাদার্স টেলিকম</div></div>
+    <div style="text-align:center"><img src="icons/icon-192.png" alt="" style="width:84px;height:84px;border-radius:50%;background:#fff"><div style="font-size:20px;font-weight:800;color:#0B5D2E;margin-top:6px">সোনালি হিসাব</div></div>
     <div class="tabs" style="margin-top:14px"><button class="${!reg?'on':''}" onclick="U.mode='login';U.err='';render()">লগইন</button><button class="${reg?'on':''}" onclick="U.mode='register';U.err='';render()">নতুন অ্যাকাউন্ট</button></div>
     ${reg?`<label>আপনার নাম</label><input value="${esc(U.a.name)}" oninput="U.a.name=this.value">`:""}
     <label>মোবাইল নম্বর</label><input value="${esc(U.a.phone)}" inputmode="numeric" oninput="U.a.phone=this.value" placeholder="01XXXXXXXXX">
@@ -409,15 +430,34 @@ function kycView(){
       <button class="btn" onclick="submitKyc()">যাচাইয়ের জন্য জমা দিন</button>
     </div></div>`;
 }
+function nowDhaka(){ return new Date().toLocaleString("bn-BD",{timeZone:"Asia/Dhaka",weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"}); }
+setInterval(()=>{ const el=document.getElementById("hclock"); if(el) el.textContent=nowDhaka(); },1000);
 function welcomeOverlay(){
   return `<div style="position:fixed;inset:0;background:linear-gradient(160deg,#0B5D2E,#1E8E3E);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px">
     <div style="background:#fff;border-radius:28px;padding:30px 24px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)">
       <img src="icons/icon-192.png" alt="" style="width:90px;height:90px;border-radius:50%;background:#fff">
       <div style="font-size:14px;color:#4A6355;margin-top:10px">আসসালামু আলাইকুম</div>
-      <div style="font-size:24px;font-weight:800;color:#0B5D2E;margin:6px 0">ব্রাদার্স টেলিকম এ স্বাগতম</div>
+      <div style="font-size:24px;font-weight:800;color:#0B5D2E;margin:6px 0">সোনালি হিসাব এ স্বাগতম</div>
       <div class="muted">সব সেবা এক অ্যাপে</div>
       <button class="btn" onclick="U.welcomed=true;render()">শুরু করুন</button>
     </div></div>`;
+}
+function sosCard(){
+  const t=(n,l,st)=>`<a href="tel:${n}" style="text-decoration:none;${st}border-radius:16px;padding:12px 4px;text-align:center;font-weight:800"><div style="font-size:20px">${n}</div><div style="font-size:10px;font-weight:600">${l}</div></a>`;
+  return `<div style="position:relative;overflow:hidden;background:linear-gradient(180deg,#B71C1C,#7F0000);color:#fff;border-radius:22px;padding:16px;margin-top:10px;box-shadow:0 10px 26px rgba(127,0,0,.3)">
+    <div style="font-size:13px;opacity:.9">জরুরি অবস্থা?</div>
+    <div style="font-size:19px;font-weight:800;margin:4px 0 10px">এক ট্যাপে জরুরি কল</div>
+    <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px">
+      ${t("999","জরুরি সেবা","background:#fff;color:#B71C1C;font-size:24px;")}
+      ${t("333","তথ্য ও সেবা","background:rgba(255,255,255,.16);color:#fff;font-size:18px;")}
+      ${t("109","নারী ও শিশু","background:rgba(255,255,255,.16);color:#fff;font-size:18px;")}
+    </div></div>`;
+}
+function urgentBlock(){
+  const urg=((U.settings&&U.settings.services)||[]).filter(x=>["ambulance","hospital","doctor","pharmacy"].includes(x.cat)).slice(0,4);
+  const rows=urg.map(x=>`<div class="row"><div><b>${esc(x.name)}</b><div class="muted">${esc(x.area||"")}</div></div>${x.phone?`<a href="tel:${esc(x.phone)}" style="text-decoration:none;background:#B71C1C;color:#fff;border-radius:99px;padding:6px 14px;font-weight:700;font-size:13px">কল</a>`:""}</div>`).join("")
+    ||'<div class="muted">এলাকার অ্যাম্বুলেন্স ও হাসপাতালের তথ্য এডমিন যোগ করবে</div>';
+  return `<h2 style="margin-top:16px">জরুরি সেবা</h2>${sosCard()}<div class="card">${rows}</div>`;
 }
 function kycBanner(){
   if(kycOk()) return "";
@@ -426,7 +466,7 @@ function kycBanner(){
 }
 function adsBanner(){
   const ads=(U.settings&&U.settings.ads)||[];
-  if(!ads.length) return `<div class="card" style="background:linear-gradient(135deg,#1E8E3E,#0B5D2E);color:#fff;text-align:center;border:none"><div style="font-weight:800;font-size:18px">ব্রাদার্স টেলিকম এ স্বাগতম</div><div style="opacity:.9;margin-top:4px">সব সেবা এক অ্যাপে</div></div>`;
+  if(!ads.length) return `<div class="card" style="background:linear-gradient(135deg,#1E8E3E,#0B5D2E);color:#fff;text-align:center;border:none"><div style="font-weight:800;font-size:18px">সোনালি হিসাব এ স্বাগতম</div><div style="opacity:.9;margin-top:4px">সব সেবা এক অ্যাপে</div></div>`;
   return `<div style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:14px">${ads.map(a=>`<a href="${esc(a.link||'#')}" target="_blank" rel="noopener" style="flex:0 0 100%;scroll-snap-align:start;background:#fff;border-radius:20px;overflow:hidden;text-decoration:none;color:#12261A;border:1px solid #E1F0E6">${a.video?`<video src="${esc(a.video)}" controls playsinline muted preload="metadata" style="width:100%;max-height:300px;display:block;background:#000"></video>`:`<img src="${esc(a.img)}" alt="" style="width:100%;max-height:300px;object-fit:contain;display:block;background:#fff">`}<div style="padding:8px 12px;font-weight:600">${esc(a.text||"")}</div></a>`).join("")}</div>`;
 }
 function homeView(){
@@ -437,14 +477,17 @@ function homeView(){
   const tiles=SERVICES.map(s=>`<a class="tile" href="#/s/${s.k}"><div class="ico">${ICONS[s.k]}</div><b>${s.t}</b></a>`).join("");
   const biz=["multi","tagada","note"].map(k=>`<a class="tile" href="#/b/${k}"><div class="ico">${BIZ_ICONS[k]}</div><b>${BIZ_TITLE[k]}</b></a>`).join("");
   return `<div class="wrap">
-    <div class="top"><div><div style="font-size:13px;opacity:.9">স্বাগতম</div><div style="font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${esc(name)} <span style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;${gold?'background:linear-gradient(90deg,#F5D27A,#D4AF37);color:#3B2A00':'background:rgba(255,255,255,.2);color:#fff'}">${gold?'গোল্ড':'স্ট্যান্ডার্ড'}</span></div></div>
+    <div class="card" style="margin-top:14px;text-align:center;padding:12px 14px"><div class="muted">আজকের তারিখ ও সময়</div><div id="hclock" style="font-weight:800;color:#0B5D2E">${nowDhaka()}</div></div>
+    <div class="top" style="margin-top:14px"><div><div style="font-size:13px;opacity:.9">স্বাগতম</div><div style="font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${esc(name)} <span style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;${gold?'background:linear-gradient(90deg,#F5D27A,#D4AF37);color:#3B2A00':'background:rgba(255,255,255,.2);color:#fff'}">${gold?'গোল্ড':'স্ট্যান্ডার্ড'}</span></div></div>
       <div style="display:flex;gap:10px"><a href="#/inbox" class="bell">📥${unread?`<span class="dot">${bn(unread)}</span>`:""}</a><a class="bell" href="https://wa.me/8801404908632" target="_blank" rel="noopener">💬</a></div></div>
     ${kycBanner()}
     <h2 style="margin-top:16px">ব্যবসা</h2>
     <div class="grid">${biz}</div>
+    ${urgentBlock()}
     ${adsBanner()}
     <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px"><span style="font-weight:600">আজ অ্যাড মানি পেলাম</span><b style="color:#1E8E3E;font-size:18px">${taka(sumBy(x=>x.type==="add"&&x.date===today(0)))}</b></div>
     <h2>সাম্প্রতিক লেনদেন</h2><div class="card">${txList(U.tx.slice(0,6))}</div>
+    <div style="text-align:center;margin:22px 0 6px;color:#6B7A70;font-size:13px">ডেভেলপার: <b style="color:#0B5D2E">ফিরুজ আহমেদ</b></div>
   </div>`;
 }
 function cashView(){
@@ -528,7 +571,7 @@ function menuView(){
     <div class="card">${row("#/b/tagada","বেচা-কেনা ও বাকি হিসাব","কাস্টমারের বাকি ও তাগাদা")}${row("#/m/expense","খরচের হিসাব","এই মাসের খরচ")}${row("#/cash","ক্যাশ হিসাব","আজকের হিসাব")}${row("#/m/report","মালিকের রিপোর্ট","মাসিক সারসংক্ষেপ")}</div>
     ${sec("অন্যান্য")}
     <div class="card">${row("#/m/settings","সেটিংস","PIN পরিবর্তন")}<a class="row" href="#" onclick="doLogout();return false" style="text-decoration:none"><div><b style="color:#C62828">লগ আউট</b></div><span style="color:#C62828;font-size:22px">›</span></a></div>
-    <div class="muted" style="text-align:center;margin-top:14px">ব্রাদার্স টেলিকম · ভার্সন 2.0</div>
+    <div class="muted" style="text-align:center;margin-top:14px">সোনালি হিসাব · ভার্সন 2.0</div>
   </div>`;
 }
 function inboxView(){
@@ -701,7 +744,7 @@ function provInit(n){ const p=PROVIDERS.find(x=>x[0]===n); return p?p[1]:String(
 function extForm(f){
   const pm=f.pm||"";
   return `<div style="display:flex;align-items:center;gap:12px;background:#F4FBF6;border:1px solid #E1F0E6;border-radius:16px;padding:12px;margin-bottom:10px">${pb(pm,esc(provInit(pm)),46)}<div><b>${esc(pm)}</b><div class="muted">${esc(pm)} নম্বরে তুলুন · ধাপ ২/৩</div></div></div>
-    <label>${esc(pm)} নম্বর</label><input inputmode="numeric" value="${esc(f.phone||"")}" placeholder="01XXXXXXXXX" oninput="U.f['phone']=this.value">
+    <label>${esc(pm)} নম্বর</label><button class="btn gh" style="margin:0 0 12px" onclick="openScan()">বাংলা QR স্ক্যান করে নম্বর নিন</button><input inputmode="numeric" value="${esc(f.phone||"")}" placeholder="01XXXXXXXXX" oninput="U.f['phone']=this.value">
     <label>পরিমাণ (৳)</label><input type="number" inputmode="decimal" value="${esc(f.amount||"")}" placeholder="0" oninput="U.f['amount']=this.value">
     <div class="muted" style="margin-top:8px">রিকোয়েস্ট পাঠানোর পর এডমিন ${esc(pm)}-এ টাকা পাঠিয়ে অনুমোদন দেবে। অনুমোদনের পর ওয়ালেট থেকে টাকা কাটবে।</div>
     <button class="btn" ${U.busy?"disabled":""} onclick="submitExternal()">${esc(pm)}-এ পাঠানোর রিকোয়েস্ট</button>`;
@@ -727,12 +770,13 @@ function providerPage(){
 const pay=()=>((U.settings&&U.settings.payment)||{});
 function forms(k){
   const f=U.f;
+  if(U.scanPhone){ f.phone=U.scanPhone; U.scanPhone=null; }
   const inp=(id,label,ph,mode,type)=>`<label>${label}</label><input type="${type||"text"}" inputmode="${mode||"text"}" value="${esc(f[id]||"")}" placeholder="${ph||""}" oninput="U.f['${id}']=this.value">`;
   const tog=(id,list)=>`<div class="tog">${list.map(o=>`<button class="${f[id]===o?'on':''}" onclick="U.f['${id}']='${o}';render()">${o}</button>`).join("")}</div>`;
   const btn=(t,fn)=>`<button class="btn" ${U.busy?"disabled":""} onclick="${fn}">${t}</button>`;
   if(k==="bank") return inp("amount","পরিমাণ (৳)","0","decimal","number")+inp("bank","ব্যাংকের নাম","যেমন: Sonali Bank")+inp("accNo","অ্যাকাউন্ট নম্বর","","numeric")+inp("accName","অ্যাকাউন্টের নাম")+btn("রিকোয়েস্ট পাঠান","submitBank()");
   if(k==="wallet"&&f.pm) return extForm(f);
-  if(k==="wallet") return (f.pm?`<div style="display:flex;align-items:center;gap:12px;background:#F4FBF6;border:1px solid #E1F0E6;border-radius:16px;padding:12px;margin-bottom:10px">${pb(f.pm,esc(provInit(f.pm)),46)}<div><b>${esc(f.pm)}</b><div class="muted">ওয়ালেট ট্রান্সফার · ধাপ ১/২</div></div></div>`:"")+inp("phone","প্রাপকের মোবাইল নম্বর","01XXXXXXXXX","numeric")+inp("amount","পরিমাণ (৳)","0","decimal","number")+inp("note","বিবরণ (ঐচ্ছিক)")+btn("ট্রান্সফার করুন","submitTransfer('send')");
+  if(k==="wallet") return (f.pm?`<div style="display:flex;align-items:center;gap:12px;background:#F4FBF6;border:1px solid #E1F0E6;border-radius:16px;padding:12px;margin-bottom:10px">${pb(f.pm,esc(provInit(f.pm)),46)}<div><b>${esc(f.pm)}</b><div class="muted">ওয়ালেট ট্রান্সফার · ধাপ ১/২</div></div></div>`:"")+`<button class="btn gh" style="margin:0 0 12px" onclick="openScan()">বাংলা QR স্ক্যান করে নম্বর নিন</button>`+inp("phone","প্রাপকের মোবাইল নম্বর","01XXXXXXXXX","numeric")+inp("amount","পরিমাণ (৳)","0","decimal","number")+inp("note","বিবরণ (ঐচ্ছিক)")+btn("ট্রান্সফার করুন","submitTransfer('send')");
   if(k==="tally") return inp("phone","ব্যবসায়ীর মোবাইল নম্বর","01XXXXXXXXX","numeric")+inp("amount","পরিমাণ (৳)","0","decimal","number")+inp("note","ইনভয়েস / নোট (ঐচ্ছিক)")+btn("টালি ট্রান্সফার করুন","submitTransfer('tally')");
   if(k==="recharge") return `<label>অপারেটর</label>${tog("op",OPS)}`+inp("phone","যে নম্বরে রিচার্জ","01XXXXXXXXX","numeric")+inp("amount","পরিমাণ (৳)","0","decimal","number")+btn("রিচার্জ রিকোয়েস্ট","submitRecharge()");
   if(k==="add"){
@@ -779,6 +823,7 @@ function render(){
   if(!U.profLoaded){ app.innerHTML='<div class="center"><div style="color:#fff;font-size:18px">লোড হচ্ছে...</div></div>'; return; }
   const r=location.hash.replace(/^#\/?/,"");
   if(r.indexOf("qr/scan")!==0) stopScan();
+  document.body.classList.toggle("blue",r==="");
   let page="", active="";
   if(r==="kyc"){ page=kycView(); active=""; }
   else if(r.indexOf("s/")===0){ page=servicePage(r.slice(2)); active=r==="s/qr"?"qr":""; }
