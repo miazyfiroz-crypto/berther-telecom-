@@ -359,8 +359,8 @@ function kycPage(){
   const list=(S.kyc||[]).slice().sort((a,b)=>(a.status==="pending"?0:1)-(b.status==="pending"?0:1));
   const rows=list.map(k=>{
     const u=userOf(k.uid);
-    const s=k.status==="approved"?["অনুমোদিত","p-ok"]:k.status==="rejected"?["বাতিল","p-no"]:["পেন্ডিং","p-wait"];
-    return `<tr><td><b>${esc(k.name||"—")}</b><div class="muted">${esc(u.name||"")} · ${esc(u.phone||"")}</div></td>
+    const s=k.status==="approved"?["অনুমোদিত","p-ok"]:k.status==="rejected"?["বাতিল","p-no"]:k.status==="manual_review"?["ম্যানুয়াল রিভিউ","p-wait"]:["পেন্ডিং","p-wait"];
+    return `<tr><td><b>${esc(k.name||"—")}</b><div class="muted">${esc(u.name||"")} · ${esc(u.phone||"")}</div>${k.ai?`<div class="muted" style="margin-top:4px">এআই নিশ্চয়তা: ${bn(Math.round((k.ai.confidence||0)*100))}%${(k.ai.reasons&&k.ai.reasons.length)?" · "+esc(k.ai.reasons.join("; ")):""}</div>`:""}${k.aiError?`<div class="muted" style="color:#C62828">এআই ত্রুটি: ${esc(k.aiError)}</div>`:""}</td>
       <td>${esc(k.nid||"")}</td><td>${esc(k.dob||"")}</td>
       <td>${k.photo?`<a href="${esc(k.photo)}" target="_blank" rel="noopener"><img src="${esc(k.photo)}" alt="NID" style="width:90px;height:60px;object-fit:cover;border-radius:8px"></a>`:"—"}</td>
       <td><span class="pill ${s[1]}">${s[0]}</span></td>
@@ -371,7 +371,7 @@ function kycPage(){
 }
 async function decideKyc(uid,ok){
   try{
-    await DBX.doc("kyc/"+uid).update({status:ok?"approved":"rejected",reviewedAt:new Date().toISOString(),reviewedBy:S.user.email});
+    await DBX.doc("kyc/"+uid).update({status:ok?"approved":"rejected",expiresAt:ok?Date.now()+31536000000:null,reviewedAt:new Date().toISOString(),reviewedBy:S.user.email});
     log((ok?"NID অনুমোদন ":"NID বাতিল ")+(userOf(uid).name||uid));
     toast(ok?"অনুমোদন হয়েছে":"বাতিল হয়েছে");
   }catch(e){ alert("কাজটি হয়নি"); }
@@ -417,7 +417,7 @@ function loginView(){
   </div></div>`;
 }
 function shell(){
-  const items=[["dash","📊","ড্যাশবোর্ড"],["users","👥","ইউজার ম্যানেজমেন্ট"],["kyc","🪪","NID যাচাই",(S.kyc||[]).filter(k=>k.status==="pending").length],["mfs","📲","বিকাশ/নগদ রিকোয়েস্ট",pending().length],["tx","🧾","সব লেনদেন"],["notice","📢","নোটিশ"],["rep","📈","রিপোর্ট ও হিসাব"],["settings","⚙️","সেটিংস ও কন্ট্রোল"],["audit","📜","অডিট লগ"]];
+  const items=[["dash","📊","ড্যাশবোর্ড"],["users","👥","ইউজার ম্যানেজমেন্ট"],["kyc","🪪","NID যাচাই",(S.kyc||[]).filter(k=>k.status==="pending"||k.status==="manual_review").length],["mfs","📲","বিকাশ/নগদ রিকোয়েস্ট",pending().length],["tx","🧾","সব লেনদেন"],["notice","📢","নোটিশ"],["rep","📈","রিপোর্ট ও হিসাব"],["settings","⚙️","সেটিংস ও কন্ট্রোল"],["audit","📜","অডিট লগ"]];
   const nav=items.map(([k,i,l,c])=>`<button class="${S.page===k?'on':''}" onclick="go('${k}')">${i} ${l}${c?` <span class="badge">${bn(c)}</span>`:""}</button>`).join("");
   return `<div class="shell">
     <aside><div class="logo"><img src="icons/icon-192.png" alt=""><div style="font-weight:800;font-size:18px;margin-top:6px">আমার গ্রাম</div><div style="font-size:12px;opacity:.85">Super App Admin Panel</div></div>

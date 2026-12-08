@@ -226,8 +226,9 @@ async function submitKyc(){
   if(!name) return toast("NID-এর নাম লিখুন");
   if(!dob) return toast("জন্মতারিখ দিন");
   if(!photo) return toast("NID-এর ছবি দিন");
+  if(!U.f.kConsent) return toast("যাচাইয়ের জন্য সম্মতি দিন");
   try{
-    await DB.doc("kyc/"+U.me).set({uid:U.me,nid:no,name,dob,photo,status:"pending",submittedAt:new Date().toISOString()});
+    await DB.doc("kyc/"+U.me).set({uid:U.me,nid:no,name,dob,photo,status:"pending",submittedAt:new Date().toISOString(),consent:true,consentAt:new Date().toISOString()});
     KYC_IMG=""; U.f={}; toast("যাচাইয়ের জন্য জমা হয়েছে");
   }catch(e){ toast("জমা হয়নি"); }
   render();
@@ -392,7 +393,7 @@ function authView(){
 function kycView(){
   const k=U.kyc;
   const head=`<a class="back" href="#/">‹ ফিরে যান</a>`;
-  if(k&&k.status==="pending") return `<div class="wrap" style="max-width:520px">${head}<div class="card" style="text-align:center"><div style="font-size:44px">⏳</div><b style="font-size:18px">NID যাচাই চলছে</b><div class="muted" style="margin-top:6px">এডমিন যাচাই করলে আপনার পেমেন্ট সেবা চালু হবে।</div></div></div>`;
+  if(k&&(k.status==="pending"||k.status==="manual_review")) return `<div class="wrap" style="max-width:520px">${head}<div class="card" style="text-align:center"><div style="font-size:44px">⏳</div><b style="font-size:18px">NID যাচাই চলছে</b><div class="muted" style="margin-top:6px">এডমিন যাচাই করলে আপনার পেমেন্ট সেবা চালু হবে।</div></div></div>`;
   return `<div class="wrap" style="max-width:520px">${head}
     <div class="card">${k&&k.status==="rejected"?'<div style="color:#C62828;margin-bottom:8px">আগের আবেদন বাতিল হয়েছে, তথ্য ঠিক করে আবার দিন।</div>':""}
       <b style="font-size:17px">NID যাচাই</b><div class="muted">পেমেন্ট সেবা চালু করতে একবার NID যাচাই করতে হবে।</div>
@@ -401,12 +402,13 @@ function kycView(){
       <label>জন্মতারিখ</label><input type="date" value="${esc(U.f.kDob||"")}" oninput="U.f.kDob=this.value">
       <label>NID-এর সামনের ছবি</label><input type="file" accept="image/*" onchange="kycPhoto(this)">
       <label>অথবা ছবির লিংক</label><input value="${esc(U.f.kUrl||"")}" placeholder="https://...jpg" oninput="U.f.kUrl=this.value">
+      <label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5"><input type="checkbox" style="width:auto;margin-top:3px" onchange="U.f.kConsent=this.checked"> আমি NID-এর তথ্য ও ছবি পরিচয় যাচাইয়ের জন্য এআই সেবায় পাঠাতে সম্মত আছি।</label>
       <button class="btn" onclick="submitKyc()">যাচাইয়ের জন্য জমা দিন</button>
     </div></div>`;
 }
 function kycBanner(){
   if(kycOk()) return "";
-  const pend=U.kyc&&U.kyc.status==="pending";
+  const pend=U.kyc&&(U.kyc.status==="pending"||U.kyc.status==="manual_review");
   return `<a href="#/kyc" style="display:block;text-decoration:none;color:#12261A;margin-top:14px"><div class="card" style="border-left:4px solid ${pend?'#D4AF37':'#1E8E3E'};display:flex;justify-content:space-between;align-items:center"><div><b>${pend?"NID যাচাই চলছে":"পেমেন্ট চালু করুন"}</b><div class="muted">${pend?"এডমিন যাচাই করলে টাকার সেবা চালু হবে।":"NID যাচাই করলে অ্যাড মানি ও ট্রান্সফার চালু হবে।"}</div></div><span style="font-size:22px;color:#1E8E3E">›</span></div></a>`;
 }
 function adsBanner(){
