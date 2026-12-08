@@ -8,6 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"Noto Sans Bengali","Kalpurush",system-ui,sans-serif;background:#F1F7F3;color:#14201A;min-height:100vh}
@@ -59,7 +60,7 @@ firebase.initializeApp({
   messagingSenderId:"309372952524",
   appId:"1:309372952524:web:fbc780dd472d1a79f24769"
 });
-const AUTH=firebase.auth(), DBX=firebase.firestore();
+const AUTH=firebase.auth(), DBX=firebase.firestore(), FN=firebase.app().functions("asia-south1");
 
 /* ---------- basics ---------- */
 const BN="০১২৩৪৫৬৭৮৯";
@@ -77,7 +78,7 @@ const isReq=x=>["add","withdraw","recharge","drive","send","tally","collect","bi
 const methodOf=x=>x.method||(String(x.note||"").indexOf("নগদ")===0?"নগদ":"বিকাশ");
 
 const S={user:null,err:"",loginEmail:"",loginPass:"",page:"dash",lane:"add-bkash",st:"pending",q:"",
-  users:[],wallets:{},tx:[],hisab:[],settings:{},audit:[],busy:{},modal:null,md:{},subs:[],kyc:[]};
+  users:[],wallets:{},tx:[],hisab:[],settings:{},audit:[],busy:{},modal:null,md:{},subs:[],kyc:[],biz:[],ledger:[],notes:[]};
 
 const userOf=uid=>S.users.find(u=>u.id===uid)||{};
 const pending=()=>S.tx.filter(x=>isReq(x)&&x.status==="pending");
@@ -95,6 +96,9 @@ function start(){
   sub(DBX.collection("wallet_tx"),q=>{S.tx=q.docs.map(d=>({id:d.id,...d.data()}));render()});
   sub(DBX.collection("hisab"),q=>{S.hisab=q.docs.map(d=>({id:d.id,...d.data()}));render()});
   sub(DBX.collection("kyc"),q=>{S.kyc=q.docs.map(d=>({id:d.id,...d.data()}));render()});
+  sub(DBX.collection("biz"),q=>{S.biz=q.docs.map(d=>({id:d.id,...d.data()}));render()});
+  sub(DBX.collection("ledger"),q=>{S.ledger=q.docs.map(d=>({id:d.id,...d.data()}));render()});
+  sub(DBX.collection("biz_notes"),q=>{S.notes=q.docs.map(d=>({id:d.id,...d.data()}));render()});
 }
 function stop(){S.subs.forEach(u=>{try{u()}catch(e){}});S.subs=[];S.users=[];S.wallets={};S.tx=[];S.hisab=[];}
 
@@ -383,6 +387,25 @@ async function toggleTier(uid){
   catch(e){ alert("কাজটি হয়নি"); }
 }
 
+async function commitDeletes(docs){
+  for(let i=0;i<docs.length;i+=400){ const b=DBX.batch(); docs.slice(i,i+400).forEach(d=>b.delete(d.ref)); await b.commit(); }
+}
+async function deleteUserAll(uid){
+  if(!confirm("এই ইউজারের সব ডাটা ও লগইন মুছে যাবে। নিশ্চিত?")) return;
+  try{
+    await FN.httpsCallable("adminDeleteUser")({uid});
+    await DBX.doc("users/"+uid).delete().catch(()=>{});
+    await DBX.doc("wallets/"+uid).delete().catch(()=>{});
+    await DBX.doc("kyc/"+uid).delete().catch(()=>{});
+    for(const c of ["biz","ledger","biz_notes","wallet_tx"]){
+      const q=await DBX.collection(c).where("uid","==",uid).get();
+      await commitDeletes(q.docs);
+    }
+    log("ডাটা মোছা: "+uid);
+    S.modal=null; toast("ইউজারের ডাটা মুছে গেছে"); render();
+  }catch(e){ alert("মোছা যায়নি: "+(e.message||e)); }
+}
+
 /* ---------- modal & layout ---------- */
 function wrapModal(inner,wide){ return `<div class="modal" onclick="if(event.target===this)closeM()"><div class="sheet" style="${wide?'max-width:760px':''}">${inner}</div></div>`; }
 function modal(){
@@ -396,14 +419,36 @@ function modal(){
   }
   if(S.modal.t==="user"){
     const uid=S.modal.uid, u=userOf(uid);
-    const hist=S.tx.filter(x=>x.uid===uid).sort((a,b)=>a.id<b.id?1:-1).slice(0,15);
-    return wrapModal(`<h3>${esc(u.name||"")}</h3><div class="muted">${esc(u.phone||"")}</div><div style="margin:8px 0"><span class="pill ${u.tier==="gold"?"p-wait":"p-ok"}">${u.tier==="gold"?"গোল্ড":"স্ট্যান্ডার্ড"}</span> <button class="btn sm" onclick="toggleTier('${esc(uid)}')">${u.tier==="gold"?"স্ট্যান্ডার্ড করুন":"গোল্ড করুন"}</button></div>
-      <div style="font-size:26px;font-weight:800;margin:10px 0">${taka(S.wallets[uid]||0)}</div>
+    const k=(S.kyc||[]).find(x=>x.id===uid);
+    const biz=(S.biz||[]).filter(b=>b.uid===uid);
+    const led=(S.ledger||[]).filter(l=>l.uid===uid);
+    const notes=(S.notes||[]).filter(n=>n.uid===uid);
+    const txs=S.tx.filter(x=>x.uid===uid||x.toUid===uid).sort((a,b)=>a.id<b.id?1:-1);
+    const kstMap={approved:"অনুমোদিত",rejected:"বাতিল",pending:"পেন্ডিং",manual_review:"ম্যানুয়াল রিভিউ"};
+    const kycBox=k?`<div class="card" style="margin:8px 0"><b>NID যাচাই</b> <span class="pill p-wait">${esc(kstMap[k.status]||k.status)}</span>
+        <div class="row"><span class="muted">নাম</span><b>${esc(k.name||"")}</b></div>
+        <div class="row"><span class="muted">NID</span><b>${esc(k.nid||"")}</b></div>
+        <div class="row"><span class="muted">জন্মতারিখ</span><b>${esc(k.dob||"")}</b></div>
+        ${k.photo?`<a href="${esc(k.photo)}" target="_blank" rel="noopener"><img src="${esc(k.photo)}" alt="NID" style="width:100%;max-height:200px;object-fit:contain;border-radius:10px;margin-top:6px;background:#fff"></a>`:""}
+        ${k.ai?`<div class="muted" style="margin-top:6px">এআই নিশ্চয়তা: ${bn(Math.round((k.ai.confidence||0)*100))}%${(k.ai.reasons&&k.ai.reasons.length)?" · "+esc(k.ai.reasons.join("; ")):""}</div>`:""}
+        ${k.aiError?`<div class="muted" style="color:#C62828">এআই ত্রুটি: ${esc(k.aiError)}</div>`:""}
+        ${k.consentAt?`<div class="muted">সম্মতি: ${esc(String(k.consentAt).slice(0,10))}</div>`:""}
+      </div>`:`<div class="muted" style="margin:8px 0">NID জমা দেয়নি</div>`;
+    return wrapModal(`<h3>${esc(u.name||"")}</h3>
+      <div class="muted">${esc(u.phone||"")} · যোগ দেওয়া: ${esc(String(u.createdAt||"").slice(0,10))}</div>
+      <div style="margin:8px 0"><span class="pill ${u.blocked?'p-no':'p-ok'}">${u.blocked?'ব্লক':'সক্রিয়'}</span> <span class="pill p-wait">${u.tier==='gold'?'গোল্ড':'স্ট্যান্ডার্ড'}</span></div>
+      ${kycBox}
+      <div class="muted">ব্যবসা: ${bn(biz.length)}টি (${esc(biz.map(b=>b.name).join(", ")||"—")}) · বাকি হিসাব: ${bn(led.length)}টি · নোট: ${bn(notes.length)}টি</div>
+      <div style="font-size:24px;font-weight:800;margin:10px 0">ওয়ালেট: ${taka(S.wallets[uid]||0)}</div>
       <label>পরিমাণ (৳)</label><input type="number" value="${esc(S.md.amt||"")}" oninput="S.md.amt=this.value">
       <label>কারণ</label><input value="${esc(S.md.note||"")}" oninput="S.md.note=this.value">
-      <div style="display:flex;gap:8px;margin-top:6px"><button class="btn" onclick="adjust('${uid}','add')">যোগ করুন</button><button class="btn red" onclick="adjust('${uid}','deduct')">কাটুন</button></div>
-      <h4 style="margin:14px 0 6px">সাম্প্রতিক লেনদেন</h4>${txTable(hist,false)}
-      <div style="text-align:right;margin-top:10px"><button class="btn g" onclick="closeM()">বন্ধ করুন</button></div>`,true);
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn" onclick="adjust('${uid}','add')">যোগ করুন</button><button class="btn red" onclick="adjust('${uid}','deduct')">কাটুন</button></div>
+      <h4 style="margin:14px 0 6px">লেনদেন</h4>${txTable(txs.slice(0,30),false)}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;justify-content:space-between">
+        <button class="btn ${u.blocked?'':'red'}" onclick="toggleBlock('${uid}')">${u.blocked?'আনব্লক করুন':'ব্লক করুন'}</button>
+        <button class="btn red" onclick="deleteUserAll('${uid}')">ডাটা মুছুন</button>
+        <button class="btn g" onclick="closeM()">বন্ধ করুন</button>
+      </div>`,true);
   }
   return "";
 }
