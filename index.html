@@ -25,6 +25,8 @@ body{margin:0;font-family:"Noto Sans Bengali","Kalpurush",system-ui,sans-serif;b
 .tile{background:#fff;border-radius:22px;padding:16px 6px;text-align:center;text-decoration:none;color:#12261A;box-shadow:0 8px 20px rgba(20,90,50,.08);border:1px solid #E1F0E6;transition:transform .15s,box-shadow .15s}
 .tile:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(20,90,50,.15)}
 .ico{width:60px;height:60px;border-radius:50%;margin:0 auto 8px;background:linear-gradient(135deg,#E8F7EC,#CFEBD8);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px #BFE3CB}
+.bell{position:relative;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:20px;text-decoration:none}
+.dot{position:absolute;top:-4px;right:-4px;background:#E53935;color:#fff;border-radius:99px;font-size:10px;font-weight:800;padding:1px 6px}
 .ico svg,.nav svg{width:30px;height:30px;stroke:#1E8E3E;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tile b{font-size:12.5px;line-height:1.35;display:block}
 .card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 8px 22px rgba(20,90,50,.07);border:1px solid #E1F0E6;margin-top:14px}
@@ -57,6 +59,11 @@ input:focus,select:focus{outline:none;border-color:#1E8E3E;box-shadow:0 0 0 3px 
 .nav{position:fixed;left:0;right:0;bottom:0;max-width:980px;margin:0 auto;background:#fff;border-top:1px solid #E1F0E6;display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -6px 20px rgba(20,90,50,.08);border-radius:20px 20px 0 0}
 .nav a{flex:1;text-align:center;text-decoration:none;color:#5C7A67;font-size:12px;font-weight:600;padding:4px 0}
 .nav a svg{display:block;margin:0 auto 3px}
+.dots{margin:14px 0}
+.pd{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #1E8E3E;margin:0 6px}
+.pd.f{background:#1E8E3E}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:260px;margin:12px auto}
+.key{padding:14px 0;border-radius:50%;border:1px solid #CFE5D6;background:#fff;font-size:22px;font-weight:700;cursor:pointer;font-family:inherit;aspect-ratio:1}
 .nav a.on{color:#0B5D2E}
 .nav a.on svg{stroke:#0B5D2E;fill:#E8F7EC}
 @media(max-width:380px){.grid{gap:8px}.tile b{font-size:11px}.ico{width:52px;height:52px}.ico svg{width:26px;height:26px}}
@@ -118,9 +125,11 @@ const NAV={
   menu:'<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
 };
 
-const U={me:null,prof:null,profLoaded:false,bal:0,txA:[],txB:[],tx:[],kyc:null,settings:{},subs:[],busy:false,err:"",mode:"login",
+const U={me:null,biz:[],ledger:[],notes:[],prof:null,profLoaded:false,bal:0,txA:[],txB:[],tx:[],kyc:null,settings:{},subs:[],busy:false,err:"",mode:"login",
   a:{phone:"",pin:"",name:""},f:{},wf:"all"};
 const SCAN={on:false,stream:null,timer:null};
+const WL={ok:false,at:0,buf:"",err:""};
+const walletUnlocked=()=>WL.ok&&(Date.now()-WL.at<5*60*1000);
 
 function phoneOf(){
   if(U.prof&&U.prof.phone) return U.prof.phone;
@@ -150,6 +159,9 @@ function startSubs(uid){
   U.subs.push(DB.collection("wallet_tx").where("toUid","==",uid).onSnapshot(q=>{
     U.txB=q.docs.map(d=>({id:d.id,...d.data()})); mergeTx(); render();
   },()=>{}));
+  U.subs.push(DB.collection("biz").where("uid","==",uid).onSnapshot(q=>{ U.biz=q.docs.map(d=>({id:d.id,...d.data()})); render(); },()=>{}));
+  U.subs.push(DB.collection("ledger").where("uid","==",uid).onSnapshot(q=>{ U.ledger=q.docs.map(d=>({id:d.id,...d.data()})); render(); },()=>{}));
+  U.subs.push(DB.collection("biz_notes").where("uid","==",uid).onSnapshot(q=>{ U.notes=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.createdAt<b.createdAt?1:-1)); render(); },()=>{}));
   U.subs.push(DB.doc("kyc/"+uid).onSnapshot(s=>{ U.kyc=s.exists?s.data():null; render(); },()=>{}));
   U.subs.push(DB.doc("settings/main").onSnapshot(s=>{ U.settings=s.exists?s.data():{}; render(); },()=>{}));
 }
@@ -181,7 +193,7 @@ async function doRegister(){
   }catch(e){ U.err=(e.code==="auth/email-already-in-use")?"এই নম্বরে আগে অ্যাকাউন্ট আছে":"রেজিস্ট্রেশন হয়নি"; }
   U.busy=false; render();
 }
-function doLogout(){ stopScan(); AUTH.signOut(); location.hash=""; }
+function doLogout(){ stopScan(); WL.ok=false; WL.buf=""; AUTH.signOut(); location.hash=""; }
 
 /* ---------- NID check (needed before money moves) ---------- */
 let KYC_IMG="";
@@ -404,13 +416,18 @@ function adsBanner(){
 }
 function homeView(){
   const name=(U.prof&&U.prof.name)||"ব্যবহারকারী";
-  const todayIn=sumBy(x=>dirOf(x)==="in"&&x.date===today(0));
+  const gold=!!(U.prof&&U.prof.tier==='gold');
+  const seenId=localStorage.getItem("bt_seen")||"";
+  const unread=U.tx.filter(x=>x.status!=="pending"&&x.id>seenId).length;
   const tiles=SERVICES.map(s=>`<a class="tile" href="#/s/${s.k}"><div class="ico">${ICONS[s.k]}</div><b>${s.t}</b></a>`).join("");
+  const biz=["multi","tagada","note"].map(k=>`<a class="tile" href="#/b/${k}"><div class="ico">${BIZ_ICONS[k]}</div><b>${BIZ_TITLE[k]}</b></a>`).join("");
   return `<div class="wrap">
-    <div class="top"><div><div style="font-size:13px;opacity:.9">স্বাগতম</div><div style="font-size:20px;font-weight:800">${esc(name)}</div></div><div class="bell">🔔</div></div>
-    <div class="card" style="margin-top:14px;display:flex;align-items:center;gap:14px;padding:16px 18px"><div style="width:44px;height:44px;border-radius:50%;background:#1E8E3E;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex-shrink:0">৳</div><div style="flex:1"><div class="muted">একাউন্ট ব্যালেন্স</div><div style="font-size:24px;font-weight:800;color:#12261A">${taka(U.bal)}</div></div><div style="font-size:12px;color:#0B5D2E;font-weight:700">ব্রাদার্স টেলিকম</div></div>
+    <div class="top"><div><div style="font-size:13px;opacity:.9">স্বাগতম</div><div style="font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${esc(name)} <span style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;${gold?'background:linear-gradient(90deg,#F5D27A,#D4AF37);color:#3B2A00':'background:rgba(255,255,255,.2);color:#fff'}">${gold?'গোল্ড':'স্ট্যান্ডার্ড'}</span></div></div>
+      <div style="display:flex;gap:10px"><a href="#/inbox" class="bell">📥${unread?`<span class="dot">${bn(unread)}</span>`:""}</a><a class="bell" href="https://wa.me/8801404908632" target="_blank" rel="noopener">💬</a></div></div>
     ${kycBanner()}
     <div class="grid" style="margin-top:16px">${tiles}</div>
+    <h2>ব্যবসা</h2>
+    <div class="grid">${biz}</div>
     ${adsBanner()}
     <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px"><span style="font-weight:600">আজ অ্যাড মানি পেলাম</span><b style="color:#1E8E3E;font-size:18px">${taka(sumBy(x=>x.type==="add"&&x.date===today(0)))}</b></div>
     <h2>সাম্প্রতিক লেনদেন</h2><div class="card">${txList(U.tx.slice(0,6))}</div>
@@ -424,7 +441,7 @@ function cashView(){
     return `<a href="#/s/${key}" class="row" style="text-decoration:none;color:inherit"><div><b>${label}</b><div class="muted">${bn(n)}টি লেনদেন</div></div><b>${taka(sumBy(pred))}</b></a>`;
   };
   return `<div class="wrap">
-    <div class="bal"><div style="font-size:14px;opacity:.9">বর্তমান ক্যাশ ব্যালেন্স</div><div style="font-size:30px;font-weight:800;margin-top:4px">${taka(U.bal)}</div></div>
+    <div class="card"><b style="font-size:17px">আজকের হিসাব</b><div class="muted">আজ কত টাকা এলো ও কত গেল</div></div>
     <div class="grid2">
       <div class="card" style="text-align:center"><div class="muted">আজ পেলাম</div><b style="color:#1E8E3E;font-size:20px">${taka(tIn)}</b></div>
       <div class="card" style="text-align:center"><div class="muted">আজ দিলাম</div><b style="color:#C62828;font-size:20px">${taka(tOut)}</b></div>
@@ -484,6 +501,102 @@ function menuView(){
     <div class="muted" style="text-align:center;margin-top:14px">ব্রাদার্স টেলিকম · ভার্সন 2.0</div>
   </div>`;
 }
+function inboxView(){
+  const n=U.settings&&U.settings.notice;
+  const seen=U.tx.filter(x=>x.status!=="pending").slice(0,20);
+  if(seen.length) localStorage.setItem("bt_seen",seen[0].id);
+  const notice=n&&n.text?`<div class="card"><b>এডমিনের নোটিশ</b><div style="margin:8px 0">${esc(n.text)}</div><div class="muted">${esc(n.at||"")}</div></div>`:"";
+  const items=seen.map(x=>`<div class="row"><div><b>${esc(TYPES[x.type]||x.type)}</b><div class="muted">${esc(x.note||"")} · ${dateLabel(x.date)}</div></div><span class="pill ${x.status==="approved"?"ok":"no"}">${x.status==="approved"?"সম্পন্ন":"বাতিল"}</span></div>`).join("");
+  return `<div class="wrap"><a class="back" href="#/">‹ ফিরে যান</a><h2 style="margin-top:4px">ইনবক্স</h2>${notice}<div class="card">${items||'<div class="muted">এখনো কোনো বার্তা নেই</div>'}</div></div>`;
+}
+const BIZ_ICONS={
+  multi:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  tagada:'<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 004 0"/></svg>',
+  note:'<svg viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18z"/><path d="M14 7l3 3"/></svg>'
+};
+const BIZ_TITLE={multi:"মাল্টি ব্যবসা",tagada:"তাগাদা ও বাকি",note:"ব্যবসার নোট"};
+const netOf=list=>list.reduce((a,x)=>a+(x.kind==="due"?x.amount:-x.amount),0);
+async function bizSave(col,data){
+  try{ await DB.collection(col).doc(nid()).set({...data,uid:U.me,date:today(0),createdAt:new Date().toISOString()}); toast("সেভ হয়েছে"); }
+  catch(e){ toast("সেভ হয়নি"); }
+}
+async function bizAddBiz(){
+  const n=(U.f.bName||"").trim(); if(!n) return toast("ব্যবসার নাম লিখুন");
+  await bizSave("biz",{name:n}); U.f.bName="";
+}
+async function bizAddLedger(){
+  const amount=parseFloat(U.f.bAmt);
+  if(!(amount>0)) return toast("সঠিক পরিমাণ লিখুন");
+  const name=(U.f.bCust||"").trim(); if(!name) return toast("কাস্টমারের নাম লিখুন");
+  const biz=U.f.bBiz||(U.biz[0]&&U.biz[0].id);
+  if(!biz) return toast("আগে একটি ব্যবসা যোগ করুন");
+  const phone=(U.f.bPhone||"").trim();
+  if(phone&&!PHONE_RE.test(phone)) return toast("মোবাইল নম্বর ঠিক নেই");
+  await bizSave("ledger",{bizId:biz,name,phone,kind:U.f.bKind||"due",amount:Math.round(amount*100)/100,note:(U.f.bNote||"").trim()});
+  U.f={};
+}
+async function bizAddNote(){
+  const t=(U.f.bText||"").trim(); if(!t) return toast("নোট লিখুন");
+  await bizSave("biz_notes",{text:t}); U.f.bText="";
+}
+function bizPage(k){
+  const f=U.f;
+  const head=`<a class="back" href="#/">‹ ফিরে যান</a><div class="card" style="display:flex;align-items:center;gap:14px"><div class="ico" style="margin:0;width:56px;height:56px">${BIZ_ICONS[k]||""}</div><div style="font-size:19px;font-weight:800">${BIZ_TITLE[k]||""}</div></div>`;
+  const inp=(id,label,ph,mode)=>`<label>${label}</label><input inputmode="${mode||"text"}" value="${esc(f[id]||"")}" placeholder="${ph||""}" oninput="U.f['${id}']=this.value">`;
+  if(k==="multi"){
+    const rows=U.biz.map(b=>{const n=netOf(U.ledger.filter(x=>x.bizId===b.id)); return `<div class="row"><div><b>${esc(b.name)}</b><div class="muted">${n>=0?"পাওনা":"দেনা"}: ${taka(Math.abs(n))}</div></div><a class="pill ok" style="text-decoration:none" href="#/b/tagada">হিসাব</a></div>`;}).join("")||'<div class="muted">এখনো কোনো ব্যবসা নেই</div>';
+    return `<div class="wrap">${head}
+      <div class="card">${inp("bName","নতুন ব্যবসার নাম","যেমন: মুদি দোকান")}<button class="btn" onclick="bizAddBiz()">ব্যবসা যোগ করুন</button></div>
+      <h2>আমার ব্যবসাসমূহ</h2><div class="card">${rows}</div></div>`;
+  }
+  if(k==="tagada"){
+    const biz=U.biz;
+    const sel=biz.length?`<label>ব্যবসা</label><select onchange="U.f.bBiz=this.value">${biz.map(b=>`<option value="${b.id}" ${(f.bBiz||biz[0].id)===b.id?"selected":""}>${esc(b.name)}</option>`).join("")}</select>`:'<div class="muted">আগে "মাল্টি ব্যবসা" থেকে একটি ব্যবসা যোগ করুন</div>';
+    const kind=`<div class="tog"><button class="${(f.bKind||'due')==='due'?'on':''}" onclick="U.f.bKind='due';render()">বাকি দিলাম</button><button class="${f.bKind==='paid'?'on':''}" onclick="U.f.bKind='paid';render()">টাকা পেলাম</button></div>`;
+    const map={};
+    U.ledger.forEach(x=>{ const key=x.phone||x.name; if(!map[key]) map[key]={name:x.name,phone:x.phone,net:0}; map[key].net+=(x.kind==="due"?x.amount:-x.amount); });
+    const cust=Object.values(map).sort((a,b)=>b.net-a.net).map(c=>{
+      const msg=`আসসালামু আলাইকুম ${c.name}, আপনার বাকি ${taka(c.net)}। দয়া করে পরিশোধ করুন।`;
+      const link=(c.net>0&&c.phone)?`<a class="pill wait" style="text-decoration:none" href="https://wa.me/88${esc(c.phone)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">তাগাদা</a>`:"";
+      return `<div class="row"><div><b>${esc(c.name||"")}</b><div class="muted">${esc(c.phone||"")}</div></div><div style="text-align:right"><b style="color:${c.net>0?'#C62828':'#1E8E3E'}">${taka(Math.abs(c.net))}</b><div>${link}</div></div></div>`;
+    }).join("")||'<div class="muted">এখনো কোনো হিসাব নেই</div>';
+    return `<div class="wrap">${head}
+      <div class="card">${sel}${kind}${inp("bCust","কাস্টমারের নাম","নাম")}${inp("bPhone","মোবাইল (ঐচ্ছিক)","01XXXXXXXXX","numeric")}${inp("bAmt","টাকার পরিমাণ","0","decimal")}${inp("bNote","বিবরণ (ঐচ্ছিক)","")}
+        <button class="btn" onclick="bizAddLedger()">হিসাবে যোগ করুন</button></div>
+      <h2>কাস্টমারের হিসাব</h2><div class="card">${cust}</div></div>`;
+  }
+  if(k==="note"){
+    const list=U.notes.map(x=>`<div class="row"><div><div>${esc(x.text)}</div><div class="muted">${dateLabel(x.date)}</div></div></div>`).join("")||'<div class="muted">এখনো কোনো নোট নেই</div>';
+    return `<div class="wrap">${head}
+      <div class="card"><label>আজকের নোট</label><textarea rows="4" style="width:100%;padding:13px;border:1.5px solid #CFE5D6;border-radius:14px;font-family:inherit;font-size:15px" oninput="U.f.bText=this.value">${esc(f.bText||"")}</textarea>
+        <button class="btn" onclick="bizAddNote()">নোট সেভ করুন</button></div>
+      <h2>নোটসমূহ</h2><div class="card">${list}</div></div>`;
+  }
+  return homeView();
+}
+
+/* ---------- wallet PIN lock ---------- */
+function pinPadView(){
+  const dots=[0,1,2,3].map(i=>`<span class="pd ${i<WL.buf.length?'f':''}"></span>`).join("");
+  const keys=["1","2","3","4","5","6","7","8","9","","0","⌫"].map(k=>k===""?'<span></span>':`<button class="key" onclick="pinKey('${k}')">${k==="⌫"?"⌫":bn(+k)}</button>`).join("");
+  return `<div class="wrap" style="max-width:420px;padding-top:24px"><a class="back" href="#/">‹ ফিরে যান</a>
+    <div class="card" style="text-align:center"><div style="font-size:40px">🔐</div><b style="font-size:18px">ওয়ালেট খুলতে PIN দিন</b>
+      <div class="dots">${dots}</div><div class="pad">${keys}</div><div style="color:#C62828;min-height:20px">${esc(WL.err||"")}</div></div></div>`;
+}
+async function pinKey(k){
+  if(k==="⌫"){ WL.buf=WL.buf.slice(0,-1); WL.err=""; return render(); }
+  if(WL.buf.length>=4) return;
+  WL.buf+=k; WL.err="";
+  if(WL.buf.length<4) return render();
+  const pin=WL.buf; WL.buf="";
+  try{
+    const u=AUTH.currentUser;
+    await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,pinPw(pin)));
+    WL.ok=true; WL.at=Date.now(); WL.err="";
+  }catch(e){ WL.err="PIN ভুল হয়েছে"; }
+  render();
+}
+
 const pay=()=>((U.settings&&U.settings.payment)||{});
 function forms(k){
   const f=U.f;
@@ -517,7 +630,7 @@ function servicePage(k){
   if(k==="qr") return qrView(false);
   return `<div class="wrap">
     <a class="back" href="#/">‹ ফিরে যান</a>
-    <div class="card" style="display:flex;align-items:center;gap:14px"><div class="ico" style="margin:0;width:56px;height:56px">${ICONS[s.k]}</div><div><div style="font-size:19px;font-weight:800">${s.t}</div><div class="muted">ব্যালেন্স: ${taka(U.bal)}</div></div></div>
+    <div class="card" style="display:flex;align-items:center;gap:14px"><div class="ico" style="margin:0;width:56px;height:56px">${ICONS[s.k]}</div><div><div style="font-size:19px;font-weight:800">${s.t}</div></div></div>
     <div class="card">${kycOk()?forms(k):kycBanner()}</div>
     ${hist.length?`<h2>এই সেবার লেনদেন</h2><div class="card">${txList(list)}</div>`:""}
   </div>`;
@@ -537,10 +650,12 @@ function render(){
   let page="", active="";
   if(r==="kyc"){ page=kycView(); active=""; }
   else if(r.indexOf("s/")===0){ page=servicePage(r.slice(2)); active=r==="s/qr"?"qr":""; }
+  else if(r.indexOf("b/")===0){ page=bizPage(r.slice(2)); active=""; }
   else if(r==="cash"){ page=cashView(); active="cash"; }
   else if(r==="qr"){ page=qrView(false); active="qr"; }
   else if(r==="qr/scan"){ page=qrView(true); active="qr"; }
-  else if(r==="wallet"){ page=walletView(); active="wallet"; }
+  else if(r==="wallet"){ page=walletUnlocked()?walletView():pinPadView(); active="wallet"; }
+  else if(r==="inbox"){ page=inboxView(); active=""; }
   else if(r==="menu"){ page=menuView(); active="menu"; }
   else { page=homeView(); active=""; }
   app.innerHTML=page+navBar(active);
