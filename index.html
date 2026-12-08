@@ -425,8 +425,7 @@ function homeView(){
     <div class="top"><div><div style="font-size:13px;opacity:.9">স্বাগতম</div><div style="font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${esc(name)} <span style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;${gold?'background:linear-gradient(90deg,#F5D27A,#D4AF37);color:#3B2A00':'background:rgba(255,255,255,.2);color:#fff'}">${gold?'গোল্ড':'স্ট্যান্ডার্ড'}</span></div></div>
       <div style="display:flex;gap:10px"><a href="#/inbox" class="bell">📥${unread?`<span class="dot">${bn(unread)}</span>`:""}</a><a class="bell" href="https://wa.me/8801404908632" target="_blank" rel="noopener">💬</a></div></div>
     ${kycBanner()}
-    <div class="grid" style="margin-top:16px">${tiles}</div>
-    <h2>ব্যবসা</h2>
+    <h2 style="margin-top:16px">ব্যবসা</h2>
     <div class="grid">${biz}</div>
     ${adsBanner()}
     <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px"><span style="font-weight:600">আজ অ্যাড মানি পেলাম</span><b style="color:#1E8E3E;font-size:18px">${taka(sumBy(x=>x.type==="add"&&x.date===today(0)))}</b></div>
@@ -479,25 +478,29 @@ function qrView(scan){
   </div>`;
 }
 function walletView(){
+  const tiles=SERVICES.map(s=>`<a class="tile" href="#/s/${s.k}"><div class="ico">${ICONS[s.k]}</div><b>${s.t}</b></a>`).join("");
   return `<div class="wrap">
     <div class="card" style="margin-top:14px;display:flex;align-items:center;gap:14px;padding:22px 20px">
       <div style="width:56px;height:56px;border-radius:50%;background:#1E8E3E;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;flex-shrink:0">৳</div>
       <div><div class="muted">ওয়ালেট ব্যালেন্স</div><div style="font-size:30px;font-weight:800;color:#12261A">${taka(U.bal)}</div></div>
     </div>
+    <h2>সেবাসমূহ</h2>
+    <div class="grid">${tiles}</div>
   </div>`;
 }
 function menuView(){
-  const k=U.kyc;
-  const kst=!k?"যাচাই করা হয়নি":k.status==="approved"?"যাচাই সম্পন্ন":k.status==="pending"?"যাচাই চলছে":"বাতিল, আবার জমা দিন";
   const name=(U.prof&&U.prof.name)||"ব্যবহারকারী";
+  const row=(href,label,sub)=>`<a class="row" href="${href}" style="text-decoration:none;color:inherit"><div><b>${label}</b>${sub?`<div class="muted">${sub}</div>`:""}</div><span style="font-size:22px;color:#1E8E3E">›</span></a>`;
+  const sec=t=>`<h2 style="margin-top:18px">${t}</h2>`;
   return `<div class="wrap">
-    <div class="card" style="display:flex;align-items:center;gap:14px"><div class="avatar">${esc(name.charAt(0))}</div><div><b style="font-size:18px">${esc(name)}</b><div class="muted">${esc(phoneOf())}</div></div></div>
-    <div class="card">
-      <a class="row" href="#/kyc" style="text-decoration:none;color:inherit"><div><b>NID যাচাই</b><div class="muted">${kst}</div></div><span style="font-size:22px;color:#1E8E3E">›</span></a>
-      <a class="row" href="#/s/add" style="text-decoration:none;color:inherit"><div><b>অ্যাড মানি</b><div class="muted">টাকা যোগ করুন</div></div><span style="font-size:22px;color:#1E8E3E">›</span></a>
-      <a class="row" href="https://wa.me/8801404908632" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div><b>সাপোর্ট</b><div class="muted">হোয়াটসঅ্যাপ: 01404908632</div></div><span style="font-size:22px;color:#1E8E3E">›</span></a>
-      <a class="row" href="#" onclick="doLogout();return false" style="text-decoration:none;color:inherit"><div><b style="color:#C62828">লগ আউট</b></div><span style="font-size:22px;color:#C62828">›</span></a>
-    </div>
+    <div class="card" style="display:flex;align-items:center;gap:14px"><div class="avatar">${esc(name.charAt(0))}</div><div style="flex:1"><b style="font-size:18px">${esc(name)}</b><div class="muted">${esc(phoneOf())}</div></div></div>
+    ${kycOk()?"":`<a href="#/kyc" style="display:block;text-decoration:none;color:#12261A;margin-top:14px"><div class="card" style="background:linear-gradient(90deg,#F5D27A,#D4AF37);border:none;display:flex;justify-content:space-between;align-items:center"><b style="color:#3B2A00">NID যাচাই করে পেমেন্ট চালু করুন</b><span style="color:#3B2A00;font-size:22px">›</span></div></a>`}
+    ${sec("ওয়ালেট")}
+    <div class="card">${row("#/m/account","একাউন্ট সমূহ","আপনার তথ্য ও যাচাইয়ের অবস্থা")}${row("#/m/tx","লেনদেন বিবরণী","সব লেনদেনের তালিকা")}${row("#/m/limit","লেনদেনের লিমিট","দৈনিক সীমা ও আজকের ব্যবহার")}${row("#/m/charge","সার্ভিস চার্জ","চার্জের বিবরণ")}</div>
+    ${sec("হিসাব")}
+    <div class="card">${row("#/b/tagada","বেচা-কেনা ও বাকি হিসাব","কাস্টমারের বাকি ও তাগাদা")}${row("#/m/expense","খরচের হিসাব","এই মাসের খরচ")}${row("#/cash","ক্যাশ হিসাব","আজকের হিসাব")}${row("#/m/report","মালিকের রিপোর্ট","মাসিক সারসংক্ষেপ")}</div>
+    ${sec("অন্যান্য")}
+    <div class="card">${row("#/m/settings","সেটিংস","PIN পরিবর্তন")}<a class="row" href="#" onclick="doLogout();return false" style="text-decoration:none"><div><b style="color:#C62828">লগ আউট</b></div><span style="color:#C62828;font-size:22px">›</span></a></div>
     <div class="muted" style="text-align:center;margin-top:14px">ব্রাদার্স টেলিকম · ভার্সন 2.0</div>
   </div>`;
 }
@@ -597,6 +600,61 @@ async function pinKey(k){
   render();
 }
 
+async function changePin(){
+  const o=(U.f.oldPin||"").trim(), n=(U.f.newPin||"").trim(), c=(U.f.confPin||"").trim();
+  if(!/^\d{4}$/.test(o)) return toast("পুরনো PIN ৪ সংখ্যার হতে হবে");
+  if(!/^\d{4}$/.test(n)) return toast("নতুন PIN ৪ সংখ্যার হতে হবে");
+  if(n!==c) return toast("নতুন PIN দুবার মিলছে না");
+  try{
+    const u=AUTH.currentUser;
+    await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,pinPw(o)));
+    await u.updatePassword(pinPw(n));
+    U.f={}; toast("PIN পরিবর্তন হয়েছে");
+  }catch(e){ toast("PIN পরিবর্তন হয়নি, পুরনো PIN ঠিক আছে কিনা দেখুন"); }
+  render();
+}
+function mPage(k){
+  const back=`<a class="back" href="#/menu">‹ মেনু</a>`;
+  const month=today(0).slice(0,7);
+  const gold=!!(U.prof&&U.prof.tier==='gold');
+  const card=b=>`<div class="card">${b}</div>`;
+  const line=(a,b)=>`<div class="row"><span class="muted">${a}</span><b>${b}</b></div>`;
+  if(k==="account") return `<div class="wrap">${back}<h2 style="margin-top:4px">একাউন্ট সমূহ</h2>${card(
+    line("নাম",esc(U.prof?U.prof.name:""))+line("মোবাইল",esc(phoneOf()))+line("NID যাচাই",kycOk()?"সম্পন্ন":(U.kyc&&U.kyc.status==="pending"?"চলছে":"করা হয়নি"))+line("ব্যাজ",gold?"গোল্ড":"স্ট্যান্ডার্ড"))}</div>`;
+  if(k==="tx") return `<div class="wrap">${back}<h2 style="margin-top:4px">লেনদেন বিবরণী</h2><div class="card">${txList(U.tx.slice(0,100))}</div></div>`;
+  if(k==="limit"){
+    const L=(U.settings&&U.settings.limits)||{};
+    const used=sumBy(x=>dirOf(x)==="out"&&x.date===today(0));
+    return `<div class="wrap">${back}<h2 style="margin-top:4px">লেনদেনের লিমিট</h2>${card(
+      line("দৈনিক সীমা",L.daily?taka(L.daily):"নির্ধারিত নেই")+line("এক লেনদেনের সীমা",L.perTx?taka(L.perTx):"নির্ধারিত নেই")+line("আজ ব্যবহার",taka(used))+line("বাকি আছে",L.daily?taka(Math.max(0,L.daily-used)):"—"))}</div>`;
+  }
+  if(k==="charge"){
+    const c=U.settings&&U.settings.charge;
+    return `<div class="wrap">${back}<h2 style="margin-top:4px">সার্ভিস চার্জ</h2>${card(`<div>${c?esc(c):"সার্ভিস চার্জ এখনো নির্ধারণ করা হয়নি। এডমিন সেট করলে এখানে দেখাবে।"}</div>`)}</div>`;
+  }
+  if(k==="expense"){
+    const rows=Object.keys(TYPES).filter(t=>XFER.includes(t)||OUT_T.includes(t)).map(t=>{
+      const v=sumBy(x=>x.type===t&&dirOf(x)==="out"&&(x.date||"").slice(0,7)===month);
+      return line(TYPES[t],taka(v));
+    }).join("");
+    return `<div class="wrap">${back}<h2 style="margin-top:4px">খরচের হিসাব (এই মাস)</h2>${card(rows)}</div>`;
+  }
+  if(k==="report"){
+    const mIn=sumBy(x=>dirOf(x)==="in"&&(x.date||"").slice(0,7)===month);
+    const mOut=sumBy(x=>dirOf(x)==="out"&&(x.date||"").slice(0,7)===month);
+    const cnt=U.tx.filter(x=>x.status==="approved"&&(x.date||"").slice(0,7)===month).length;
+    return `<div class="wrap">${back}<h2 style="margin-top:4px">মালিকের রিপোর্ট (এই মাস)</h2>${card(
+      line("মোট আসা",taka(mIn))+line("মোট যাওয়া",taka(mOut))+line("সম্পন্ন লেনদেন",bn(cnt)+"টি")+line("বাকি (কাস্টমার থেকে পাওনা)",taka(Math.max(0,netOf(U.ledger))))+line("ব্যবসার সংখ্যা",bn(U.biz.length)))}</div>`;
+  }
+  if(k==="settings") return `<div class="wrap">${back}<h2 style="margin-top:4px">সেটিংস</h2>
+    <div class="card"><b>PIN পরিবর্তন</b>
+      <label>পুরনো PIN</label><input type="password" inputmode="numeric" maxlength="4" value="${esc(U.f.oldPin||"")}" oninput="U.f['oldPin']=this.value">
+      <label>নতুন PIN</label><input type="password" inputmode="numeric" maxlength="4" value="${esc(U.f.newPin||"")}" oninput="U.f['newPin']=this.value">
+      <label>নতুন PIN আবার</label><input type="password" inputmode="numeric" maxlength="4" value="${esc(U.f.confPin||"")}" oninput="U.f['confPin']=this.value">
+      <button class="btn" onclick="changePin()">PIN পরিবর্তন করুন</button></div></div>`;
+  return menuView();
+}
+
 const pay=()=>((U.settings&&U.settings.payment)||{});
 function forms(k){
   const f=U.f;
@@ -656,6 +714,7 @@ function render(){
   else if(r==="qr/scan"){ page=qrView(true); active="qr"; }
   else if(r==="wallet"){ page=walletUnlocked()?walletView():pinPadView(); active="wallet"; }
   else if(r==="inbox"){ page=inboxView(); active=""; }
+  else if(r.indexOf("m/")===0){ page=mPage(r.slice(2)); active="menu"; }
   else if(r==="menu"){ page=menuView(); active="menu"; }
   else { page=homeView(); active=""; }
   app.innerHTML=page+navBar(active);
