@@ -59,6 +59,7 @@ input:focus,select:focus{outline:none;border-color:#1E8E3E;box-shadow:0 0 0 3px 
 .nav{position:fixed;left:0;right:0;bottom:0;max-width:980px;margin:0 auto;background:#fff;border-top:1px solid #E1F0E6;display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -6px 20px rgba(20,90,50,.08);border-radius:20px 20px 0 0}
 .nav a{flex:1;text-align:center;text-decoration:none;color:#5C7A67;font-size:12px;font-weight:600;padding:4px 0}
 .nav a svg{display:block;margin:0 auto 3px}
+.ini{font-weight:800;color:#0B5D2E;font-size:15px}
 .dots{margin:14px 0}
 .pd{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #1E8E3E;margin:0 6px}
 .pd.f{background:#1E8E3E}
@@ -479,15 +480,23 @@ function qrView(scan){
     <div class="card"><label>অথবা নম্বর লিখুন</label><input id="sp" inputmode="numeric" placeholder="01XXXXXXXXX"><button class="btn" onclick="useScanPhone()">ওয়ালেট ট্রান্সফার</button></div>
   </div>`;
 }
+function wrow(href,icon,label,sub){
+  return `<a class="row" href="${href}" style="text-decoration:none;color:inherit;align-items:center"><div style="display:flex;align-items:center;gap:14px"><div class="ico" style="margin:0;width:48px;height:48px">${icon}</div><div><b>${label}</b>${sub?`<div class="muted">${sub}</div>`:""}</div></div><span style="font-size:22px;color:#1E8E3E">›</span></a>`;
+}
 function walletView(){
-  const tiles=SERVICES.map(s=>`<a class="tile" href="#/s/${s.k}"><div class="ico">${ICONS[s.k]}</div><b>${s.t}</b></a>`).join("");
+  const PROV=[["বিকাশ","বি"],["নগদ","ন"],["রকেট","র"],["AFC","A"],["ব্যাংক","ব্যা"]];
+  const prov=PROV.map(([l,i])=>wrow(`#/s/add/${encodeURIComponent(l)}`,`<span class="ini">${i}</span>`,l,"এই মাধ্যম থেকে অ্যাড মানি")).join("");
+  const others=[["wallet","ওয়ালেট ট্রান্সফার"],["bank","ব্যাংক ট্রান্সফার"],["recharge","মোবাইল রিচার্জ"],["tally","টালি ট্রান্সফার"],["collect","কালেকশন (টাকা সংগ্রহ)"],["bill","বিল পেমেন্ট"]]
+    .map(([k,l])=>wrow(`#/s/${k}`,ICONS[k],l)).join("");
   return `<div class="wrap">
     <div class="card" style="margin-top:14px;display:flex;align-items:center;gap:14px;padding:22px 20px">
       <div style="width:56px;height:56px;border-radius:50%;background:#1E8E3E;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;flex-shrink:0">৳</div>
       <div><div class="muted">ওয়ালেট ব্যালেন্স</div><div style="font-size:30px;font-weight:800;color:#12261A">${taka(U.bal)}</div></div>
     </div>
+    <h2>মাধ্যম বাছাই করুন</h2>
+    <div class="card">${prov}</div>
     <h2>সেবাসমূহ</h2>
-    <div class="grid">${tiles}</div>
+    <div class="card">${others}${wrow("#/qr",ICONS.qr,"কিউআর কোড")}</div>
   </div>`;
 }
 function menuView(){
@@ -682,7 +691,10 @@ function forms(k){
   if(k==="bill") return `<label>বিলের ধরন</label>${tog("bill",BILLS)}`+inp("accNo","গ্রাহক নম্বর","","numeric")+inp("amount","পরিমাণ (৳)","0","decimal","number")+btn("বিল পেমেন্ট রিকোয়েস্ট","submitBill()");
   return "";
 }
-function servicePage(k){
+function servicePage(kk){
+  const parts=kk.split("/");
+  const k=parts[0];
+  if(k==="add"&&parts[1]) U.f.m=decodeURIComponent(parts[1]);
   const s=SERVICES.find(x=>x.k===k);
   if(!s) return homeView();
   const hist={bank:["withdraw"],wallet:["send"],tally:["tally"],recharge:["recharge"],add:["add"],collect:["collect"],bill:["bill"]}[k]||[];
