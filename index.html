@@ -474,19 +474,24 @@ function homeView(){
   const gold=!!(U.prof&&U.prof.tier==='gold');
   const seenId=localStorage.getItem("bt_seen")||"";
   const unread=U.tx.filter(x=>x.status!=="pending"&&x.id>seenId).length;
-  const tiles=SERVICES.map(s=>`<a class="tile" href="#/s/${s.k}"><div class="ico">${ICONS[s.k]}</div><b>${s.t}</b></a>`).join("");
   const biz=["multi","tagada","note"].map(k=>`<a class="tile" href="#/b/${k}"><div class="ico">${BIZ_ICONS[k]}</div><b>${BIZ_TITLE[k]}</b></a>`).join("");
+  const cfg=(U.settings&&U.settings.home)||{};
+  const order=(cfg.order&&cfg.order.length===5)?cfg.order:["biz","urgent","ads","today","recent"];
+  const hidden=cfg.hidden||[];
+  const parts={
+    biz:`<h2 style="margin-top:16px">ব্যবসা</h2><div class="grid">${biz}</div>`,
+    urgent:urgentBlock(),
+    ads:adsBanner(),
+    today:`<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px"><span style="font-weight:600">আজ অ্যাড মানি পেলাম</span><b style="color:#1E8E3E;font-size:18px">${taka(sumBy(x=>x.type==="add"&&x.date===today(0)))}</b></div>`,
+    recent:`<h2>সাম্প্রতিক লেনদেন</h2><div class="card">${txList(U.tx.slice(0,6))}</div>`
+  };
+  const body=order.filter(k=>!hidden.includes(k)&&parts[k]).map(k=>parts[k]).join("");
   return `<div class="wrap">
     <div class="card" style="margin-top:14px;text-align:center;padding:12px 14px"><div class="muted">আজকের তারিখ ও সময়</div><div id="hclock" style="font-weight:800;color:#0B5D2E">${nowDhaka()}</div></div>
     <div class="top" style="margin-top:14px"><div><div style="font-size:13px;opacity:.9">স্বাগতম</div><div style="font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${esc(name)} <span style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;${gold?'background:linear-gradient(90deg,#F5D27A,#D4AF37);color:#3B2A00':'background:rgba(255,255,255,.2);color:#fff'}">${gold?'গোল্ড':'স্ট্যান্ডার্ড'}</span></div></div>
       <div style="display:flex;gap:10px"><a href="#/inbox" class="bell">📥${unread?`<span class="dot">${bn(unread)}</span>`:""}</a><a class="bell" href="https://wa.me/8801404908632" target="_blank" rel="noopener">💬</a></div></div>
     ${kycBanner()}
-    <h2 style="margin-top:16px">ব্যবসা</h2>
-    <div class="grid">${biz}</div>
-    ${urgentBlock()}
-    ${adsBanner()}
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px"><span style="font-weight:600">আজ অ্যাড মানি পেলাম</span><b style="color:#1E8E3E;font-size:18px">${taka(sumBy(x=>x.type==="add"&&x.date===today(0)))}</b></div>
-    <h2>সাম্প্রতিক লেনদেন</h2><div class="card">${txList(U.tx.slice(0,6))}</div>
+    ${body}
     <div style="text-align:center;margin:22px 0 6px;color:#6B7A70;font-size:13px">ডেভেলপার: <b style="color:#0B5D2E">ফিরুজ আহমেদ</b></div>
   </div>`;
 }
@@ -563,7 +568,7 @@ function menuView(){
   const row=(href,label,sub)=>`<a class="row" href="${href}" style="text-decoration:none;color:inherit"><div><b>${label}</b>${sub?`<div class="muted">${sub}</div>`:""}</div><span style="font-size:22px;color:#1E8E3E">›</span></a>`;
   const sec=t=>`<h2 style="margin-top:18px">${t}</h2>`;
   return `<div class="wrap">
-    <div class="card" style="display:flex;align-items:center;gap:14px"><div class="avatar">${esc(name.charAt(0))}</div><div style="flex:1"><b style="font-size:18px">${esc(name)}</b><div class="muted">${esc(phoneOf())}</div></div></div>
+    <div class="card" style="display:flex;align-items:center;gap:14px"><label class="avatar" style="cursor:pointer;overflow:hidden;position:relative">${U.prof&&U.prof.photo?`<img src="${esc(U.prof.photo)}" alt="" style="width:100%;height:100%;object-fit:cover">`:esc(name.charAt(0))}<input type="file" accept="image/*" style="display:none" onchange="photoUpload(this)"></label><div style="flex:1"><b style="font-size:18px">${esc(name)}</b><div class="muted">${esc(phoneOf())}</div></div></div>
     ${kycOk()?"":`<a href="#/kyc" style="display:block;text-decoration:none;color:#12261A;margin-top:14px"><div class="card" style="background:linear-gradient(90deg,#F5D27A,#D4AF37);border:none;display:flex;justify-content:space-between;align-items:center"><b style="color:#3B2A00">NID যাচাই করে পেমেন্ট চালু করুন</b><span style="color:#3B2A00;font-size:22px">›</span></div></a>`}
     ${sec("ওয়ালেট")}
     <div class="card">${row("#/m/account","একাউন্ট সমূহ","আপনার তথ্য ও যাচাইয়ের অবস্থা")}${row("#/m/tx","লেনদেন বিবরণী","সব লেনদেনের তালিকা")}${row("#/m/limit","লেনদেনের লিমিট","দৈনিক সীমা ও আজকের ব্যবহার")}${row("#/m/charge","সার্ভিস চার্জ","চার্জের বিবরণ")}</div>
@@ -766,6 +771,14 @@ function providerPage(){
     <div class="muted" style="margin:0 4px 6px">ধাপ ১: মাধ্যম সিলেক্ট করুন → ধাপ ২: প্রাপকের নম্বর ও পরিমাণ → ধাপ ৩: নিশ্চিত করুন</div>
     <div class="card">${rows}</div>
   </div>`;
+}
+async function photoUpload(input){
+  const f=input.files&&input.files[0]; if(!f) return;
+  try{
+    const data=await fileToDataUrl(f,300,0.8);
+    await DB.doc("users/"+U.me).set({photo:data},{merge:true});
+    toast("ছবি সেভ হয়েছে");
+  }catch(e){ toast("ছবি সেভ হয়নি"); }
 }
 const pay=()=>((U.settings&&U.settings.payment)||{});
 function forms(k){

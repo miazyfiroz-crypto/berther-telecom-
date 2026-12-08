@@ -301,15 +301,16 @@ function usersPage(){
   const list=S.users.filter(u=>!q||[u.name,u.phone].join(" ").includes(q)).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   const rows=list.map(u=>`<tr><td><b>${esc(u.name||"—")}</b></td><td>${esc(u.phone||"—")}</td><td><b>${taka(S.wallets[u.id]||0)}</b></td>
     <td><span class="pill ${u.blocked?'p-no':'p-ok'}">${u.blocked?'ব্লক':'সক্রিয়'}</span></td>
-    <td><button class="btn sm" onclick="openUser('${esc(u.id)}')">বিস্তারিত</button> <button class="btn sm ${u.blocked?'':'red'}" onclick="toggleBlock('${esc(u.id)}')">${u.blocked?'আনব্লক':'ব্লক'}</button></td></tr>`).join("")
+    <td><button class="btn sm" onclick="openUser('${esc(u.id)}')">বিস্তারিত</button> <button class="btn sm g" onclick="openEdit('${esc(u.id)}')">এডিট</button> <button class="btn sm ${u.blocked?'':'red'}" onclick="toggleBlock('${esc(u.id)}')">${u.blocked?'আনব্লক':'ব্লক'}</button></td></tr>`).join("")
     ||'<tr><td colspan="5" class="muted">কোনো ইউজার নেই</td></tr>';
   return `<div class="card"><input placeholder="নাম বা নম্বর খুঁজুন" value="${esc(S.q)}" onchange="S.q=this.value;render()">
     <div style="overflow:auto"><table><thead><tr><th>ইউজার</th><th>মোবাইল</th><th>ওয়ালেট</th><th>অবস্থা</th><th>কাজ</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 function txPage(){
-  const q=(S.q||"").trim();
-  const list=S.tx.filter(x=>!q||[userOf(x.uid).name,x.trxId,x.to,x.note].join(" ").includes(q)).sort((a,b)=>a.id<b.id?1:-1).slice(0,300);
-  return `<div class="card"><input placeholder="নাম, TrxID বা নোট খুঁজুন" value="${esc(S.q)}" onchange="S.q=this.value;render()">${txTable(list,false)}</div>`;
+  const list=filteredTx();
+  return `<div class="card"><input placeholder="নাম, TrxID বা নোট খুঁজুন" value="${esc(S.q)}" onchange="S.q=this.value;render()" style="margin-bottom:10px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn" onclick="txCsv()">CSV ডাউনলোড (${bn(list.length)}টি)</button><button class="btn red" onclick="delFiltered()">এই তালিকা মুছুন</button></div>
+    ${txTable(list.slice(0,300),false)}</div>`;
 }
 function noticePage(){
   const n=S.settings.notice||{};
@@ -333,7 +334,7 @@ function settingsPage(){
   const svc=(s.services||[]).map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #eee"><span>${esc(x.name)} · ${esc(x.cat)} · ${esc(x.phone||"")}</span><button class="btn sm red" onclick="rmSvc('${esc(x.id)}')">মুছুন</button></div>`).join("")||'<div class="muted">কোনো সেবা নেই</div>';
   const off=(s.offers||[]).map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #eee"><span>${esc(x.name)} · ${esc(x.kind)} · ${taka(x.price)}</span><button class="btn sm red" onclick="rmOffer('${esc(x.id)}')">মুছুন</button></div>`).join("")||'<div class="muted">কোনো অফার নেই</div>';
   const ads=(s.ads||[]).map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #eee"><span>${esc(x.text||"বিজ্ঞাপন")}</span><button class="btn sm red" onclick="rmAd('${esc(x.id)}')">মুছুন</button></div>`).join("")||'<div class="muted">কোনো বিজ্ঞাপন নেই</div>';
-  return `<div class="grid2">
+  return `${homeCard()}<div class="grid2">
     <div class="card"><b>পেমেন্ট নম্বর (অ্যাড মানি)</b>${payRows}</div>
     <div class="card"><b>সেবা চালু / বন্ধ</b>${featRows}
       <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0"><span>রক্ষণাবেক্ষণ মোড</span><button class="btn sm ${s.maintenance?'red':'g'}" onclick="saveS({maintenance:${!s.maintenance}})">${s.maintenance?'চালু':'বন্ধ'}</button></div></div>
@@ -350,7 +351,7 @@ function settingsPage(){
   </div>
   <div class="grid2">
     <div class="card"><b>সেবা তালিকা (ইউজারের সেবাসমূহ)</b>${svc}<label>ধরন</label><select id="sv-c"><option value="doctor">ডাক্তার</option><option value="hospital">হাসপাতাল</option><option value="pharmacy">ফার্মেসি/ওষুধ</option><option value="ambulance">অ্যাম্বুলেন্স</option><option value="mistri">মিস্ত্রি/কারিগর</option><option value="labour">দিনমজুর</option><option value="krishi">কৃষি সেবা</option><option value="market">বাজার দর</option><option value="transport">পরিবহন</option><option value="courier">কুরিয়ার</option><option value="job">চাকরি ও নিয়োগ</option><option value="lost">হারানো-পাওয়া</option><option value="rent">বাড়ি ভাড়া</option><option value="edu">শিক্ষা ও আবেদন</option><option value="news">এলাকার খবর</option></select><label>নাম</label><input id="sv-n"><label>মোবাইল</label><input id="sv-p"><label>এলাকা</label><input id="sv-a"><button class="btn" onclick="addSvc()">যোগ করুন</button></div>
-    <div class="card"><b>ড্রাইভ / অফার</b>${off}<label>নাম</label><input id="of-n"><label>দাম (৳)</label><input id="of-p" type="number"><label>ধরন</label><select id="of-k"><option value="drive">ড্রাইভ</option><option value="regular">রেগুলার প্যাক</option><option value="game">গেম টপ-আপ (ফ্রি ফায়ার)</option></select><label>অপারেটর</label><input id="of-o" placeholder="GP, Robi, Airtel ..."><label>মেয়াদ (দিন)</label><input id="of-d" type="number"><button class="btn" onclick="addOffer()">যোগ করুন</button></div>
+    
   </div>`;
 }
 function auditPage(){
@@ -406,10 +407,83 @@ async function deleteUserAll(uid){
   }catch(e){ alert("মোছা যায়নি: "+(e.message||e)); }
 }
 
+const HOME_KEYS={biz:"ব্যবসা",urgent:"জরুরি সেবা",ads:"বিজ্ঞাপন ব্যানার",today:"আজ অ্যাড মানি লাইন",recent:"সাম্প্রতিক লেনদেন"};
+function homeCfg(){
+  const h=S.settings.home||{};
+  const order=(h.order&&h.order.length===5)?h.order:Object.keys(HOME_KEYS);
+  return {order,hidden:h.hidden||[]};
+}
+function homeCard(){
+  const c=homeCfg();
+  const rows=c.order.map((k,i)=>`<div class="row"><div><b>${HOME_KEYS[k]}</b> ${c.hidden.includes(k)?'<span class="pill p-no">লুকানো</span>':'<span class="pill p-ok">দেখানো</span>'}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm g" onclick="moveHome(${i},-1)">▲</button><button class="btn sm g" onclick="moveHome(${i},1)">▼</button><button class="btn sm ${c.hidden.includes(k)?'':'red'}" onclick="toggleHome('${k}')">${c.hidden.includes(k)?'দেখান':'লুকান'}</button></div></div>`).join("");
+  return `<div class="card"><b>ইউজার অ্যাপের হোম পেজ সাজানো</b><div class="muted" style="margin:4px 0 8px">উপর থেকে নিচে এই ক্রমে দেখাবে। লুকানো অংশ ইউজারের কাছে আসবে না।</div>${rows}</div>`;
+}
+function moveHome(i,dir){
+  const c=homeCfg(); const j=i+dir;
+  if(j<0||j>=c.order.length) return;
+  [c.order[i],c.order[j]]=[c.order[j],c.order[i]];
+  saveS({home:{order:c.order,hidden:c.hidden}});
+}
+function toggleHome(k){
+  const c=homeCfg();
+  const hidden=c.hidden.includes(k)?c.hidden.filter(x=>x!==k):c.hidden.concat([k]);
+  saveS({home:{order:c.order,hidden}});
+}
+function filteredTx(){
+  const q=(S.q||"").trim();
+  return S.tx.filter(x=>!q||[userOf(x.uid).name,x.trxId,x.to,x.note].join(" ").includes(q)).sort((a,b)=>a.id<b.id?1:-1);
+}
+function txCsv(){
+  const list=filteredTx();
+  const rows=[["আইডি","তারিখ","ইউজার","ফোন","ধরন","মাধ্যম","পরিমাণ","TrxID/নম্বর","অবস্থা","নোট"]].concat(list.map(x=>{
+    const u=userOf(x.uid);
+    return [x.id,x.date||"",u.name||"",u.phone||"",TXT[x.type]||x.type,methodOf(x),x.amount,x.trxId||x.to||"",(ST[x.status]||ST.done)[0],x.note||""];
+  }));
+  const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  link.download="lenden-"+today(0)+".csv";
+  link.click();
+}
+async function delFiltered(){
+  const list=filteredTx();
+  if(!list.length) return alert("মোছার মতো কিছু নেই");
+  if(!confirm(bn(list.length)+"টি লেনদেন স্থায়ীভাবে মুছে যাবে। ব্যালেন্স বদলাবে না। নিশ্চিত?")) return;
+  try{
+    await commitDeletes(list.map(x=>({ref:DBX.doc("wallet_tx/"+x.id)})));
+    log("লেনদেন মোছা: "+bn(list.length)+"টি"); toast("মুছে গেছে");
+  }catch(e){ alert("মোছা যায়নি: "+(e.message||e)); }
+}
+function openEdit(uid){ S.modal={t:"edit",uid}; render(); }
+function editModal(){
+  const uid=S.modal.uid, u=userOf(uid);
+  return wrapModal(`<h3>এডিট: ${esc(u.name||"")}</h3>
+    <label>নাম</label><input id="ed-n" value="${esc(u.name||"")}">
+    <label>মোবাইল (লগইন নম্বরও বদলাবে)</label><input id="ed-p" value="${esc(u.phone||"")}" inputmode="numeric">
+    <label>ব্যাজ</label><select id="ed-t"><option value="standard" ${u.tier!=="gold"?"selected":""}>স্ট্যান্ডার্ড</option><option value="gold" ${u.tier==="gold"?"selected":""}>গোল্ড</option></select>
+    <label>নতুন PIN (৪ সংখ্যা, না দিলে বদলাবে না)</label><input id="ed-pin" type="password" inputmode="numeric" maxlength="4">
+    <div class="muted" style="margin-top:6px">আগের PIN দেখা যায় না। ইউজার ভুলে গেলে এখানে নতুন PIN দিন।</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn g" onclick="openUser('${esc(uid)}')">ফিরে যান</button><button class="btn" onclick="saveEdit('${esc(uid)}')">সেভ করুন</button></div>`);
+}
+async function saveEdit(uid){
+  const name=document.getElementById("ed-n").value.trim();
+  const phone=document.getElementById("ed-p").value.trim();
+  const tier=document.getElementById("ed-t").value;
+  const pin=document.getElementById("ed-pin").value.trim();
+  if(phone&&!/^01[3-9]\d{8}$/.test(phone)) return alert("সঠিক মোবাইল নম্বর লিখুন");
+  if(pin&&!/^\d{4}$/.test(pin)) return alert("PIN ৪ সংখ্যার হতে হবে");
+  try{
+    await FN.httpsCallable("adminUpdateUser")({uid,name,phone,tier,pin});
+    log("এডিট: "+(name||uid)); toast("সেভ হয়েছে"); S.modal=null; render();
+  }catch(e){ alert("সেভ হয়নি: "+(e.message||e)); }
+}
+
 /* ---------- modal & layout ---------- */
 function wrapModal(inner,wide){ return `<div class="modal" onclick="if(event.target===this)closeM()"><div class="sheet" style="${wide?'max-width:760px':''}">${inner}</div></div>`; }
 function modal(){
   if(!S.modal) return "";
+  if(S.modal.t==="edit") return editModal();
   if(S.modal.t==="decide"){
     const x=S.tx.find(v=>v.id===S.modal.id)||{}; const ok=S.modal.ok;
     return wrapModal(`<h3>${ok?"অনুমোদন":"বাতিল"}</h3>
@@ -447,6 +521,7 @@ function modal(){
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;justify-content:space-between">
         <button class="btn ${u.blocked?'':'red'}" onclick="toggleBlock('${uid}')">${u.blocked?'আনব্লক করুন':'ব্লক করুন'}</button>
         <button class="btn red" onclick="deleteUserAll('${uid}')">ডাটা মুছুন</button>
+        <button class="btn g" onclick="openEdit('${uid}')">এডিট / PIN</button>
         <button class="btn g" onclick="closeM()">বন্ধ করুন</button>
       </div>`,true);
   }
