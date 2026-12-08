@@ -60,6 +60,7 @@ input:focus,select:focus{outline:none;border-color:#1E8E3E;box-shadow:0 0 0 3px 
 .nav a{flex:1;text-align:center;text-decoration:none;color:#5C7A67;font-size:12px;font-weight:600;padding:4px 0}
 .nav a svg{display:block;margin:0 auto 3px}
 .ini{font-weight:800;color:#0B5D2E;font-size:15px}
+.ico .ini{font-size:17px}
 .dots{margin:14px 0}
 .pd{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #1E8E3E;margin:0 6px}
 .pd.f{background:#1E8E3E}
@@ -279,7 +280,7 @@ async function submitTransfer(type){
   if(p===phoneOf()) return toast("নিজের নম্বরে পাঠানো যাবে না");
   const to=await findUser(p);
   if(!to) return toast("এই নম্বরে ব্যবহারকারী পাওয়া যায়নি");
-  createTx({type,amount:a,to:p,toUid:to.uid,note:(U.f.note||"").trim()||TYPES[type]});
+  createTx({type,amount:a,to:p,toUid:to.uid,method:U.f.pm||"",note:(U.f.note||"").trim()||TYPES[type]});
 }
 function submitRecharge(){
   const a=amt(); if(!a) return toast("সঠিক পরিমাণ লিখুন");
@@ -666,6 +667,16 @@ function mPage(k){
   return menuView();
 }
 
+const PROVIDERS=[["বিকাশ","বি"],["নগদ","ন"],["রকেট","র"],["এমক্যাশ","এম"],["ইসলামিক ওয়ালেট","ই"],["পাঠাও পে","পা"],["জিপে","জি"]];
+function providerPage(){
+  const rows=PROVIDERS.map(([n,i])=>wrow(`#/s/wallet/${encodeURIComponent(n)}`,`<span class="ini">${i}</span>`,n,"ওয়ালেট ট্রান্সফার")).join("");
+  return `<div class="wrap">
+    <a class="back" href="#/wallet">‹ ফিরে যান</a>
+    <h2 style="margin-top:4px">ওয়ালেট ট্রান্সফার</h2>
+    <div class="muted" style="margin:0 4px 6px">ট্রান্সফারের মাধ্যম সিলেক্ট করুন।</div>
+    <div class="card">${rows}</div>
+  </div>`;
+}
 const pay=()=>((U.settings&&U.settings.payment)||{});
 function forms(k){
   const f=U.f;
@@ -673,7 +684,7 @@ function forms(k){
   const tog=(id,list)=>`<div class="tog">${list.map(o=>`<button class="${f[id]===o?'on':''}" onclick="U.f['${id}']='${o}';render()">${o}</button>`).join("")}</div>`;
   const btn=(t,fn)=>`<button class="btn" ${U.busy?"disabled":""} onclick="${fn}">${t}</button>`;
   if(k==="bank") return inp("amount","পরিমাণ (৳)","0","decimal","number")+inp("bank","ব্যাংকের নাম","যেমন: Sonali Bank")+inp("accNo","অ্যাকাউন্ট নম্বর","","numeric")+inp("accName","অ্যাকাউন্টের নাম")+btn("রিকোয়েস্ট পাঠান","submitBank()");
-  if(k==="wallet") return inp("phone","প্রাপকের মোবাইল নম্বর","01XXXXXXXXX","numeric")+inp("amount","পরিমাণ (৳)","0","decimal","number")+inp("note","বিবরণ (ঐচ্ছিক)")+btn("ট্রান্সফার করুন","submitTransfer('send')");
+  if(k==="wallet") return (f.pm?`<div class="muted" style="margin-bottom:6px">মাধ্যম: <b>${esc(f.pm)}</b></div>`:"")+inp("phone","প্রাপকের মোবাইল নম্বর","01XXXXXXXXX","numeric")+inp("amount","পরিমাণ (৳)","0","decimal","number")+inp("note","বিবরণ (ঐচ্ছিক)")+btn("ট্রান্সফার করুন","submitTransfer('send')");
   if(k==="tally") return inp("phone","ব্যবসায়ীর মোবাইল নম্বর","01XXXXXXXXX","numeric")+inp("amount","পরিমাণ (৳)","0","decimal","number")+inp("note","ইনভয়েস / নোট (ঐচ্ছিক)")+btn("টালি ট্রান্সফার করুন","submitTransfer('tally')");
   if(k==="recharge") return `<label>অপারেটর</label>${tog("op",OPS)}`+inp("phone","যে নম্বরে রিচার্জ","01XXXXXXXXX","numeric")+inp("amount","পরিমাণ (৳)","0","decimal","number")+btn("রিচার্জ রিকোয়েস্ট","submitRecharge()");
   if(k==="add"){
@@ -695,6 +706,7 @@ function servicePage(kk){
   const parts=kk.split("/");
   const k=parts[0];
   if(k==="add"&&parts[1]) U.f.m=decodeURIComponent(parts[1]);
+  if(k==="wallet"){ if(!parts[1]) return providerPage(); U.f.pm=decodeURIComponent(parts[1]); }
   const s=SERVICES.find(x=>x.k===k);
   if(!s) return homeView();
   const hist={bank:["withdraw"],wallet:["send"],tally:["tally"],recharge:["recharge"],add:["add"],collect:["collect"],bill:["bill"]}[k]||[];
