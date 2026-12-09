@@ -201,7 +201,7 @@ function addAd(){
   if(!img&&!video) return alert("ছবি বা ভিডিওর লিংক দিন");
   if(img&&!/^https?:\/\//.test(img)) return alert("ছবির লিংক https:// দিয়ে শুরু হতে হবে");
   if(video&&!/^https?:\/\//.test(video)) return alert("ভিডিওর লিংক https:// দিয়ে শুরু হতে হবে");
-  saveS({ads:[...(S.settings.ads||[]),{id:nid(),text:document.getElementById("ad-t").value.trim(),link:document.getElementById("ad-l").value.trim(),img,video}]});
+  saveS({ads:[...(S.settings.ads||[]),{id:nid(),text:document.getElementById("ad-t").value.trim(),link:document.getElementById("ad-l").value.trim(),img,video,anim:document.getElementById("ad-a").value}]});
 }
 function qrFile(k,input){
   const f=input.files&&input.files[0]; if(!f) return;
@@ -319,11 +319,32 @@ function noticePage(){
     <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" onclick="pubNotice()">প্রকাশ করুন</button><button class="btn g" onclick="saveS({'notice.text':'','notice.at':''})">মুছুন</button></div></div>`;
 }
 function repPage(){
-  const rows=[["আইডি","ইউজার","ধরন","মাধ্যম","পরিমাণ","অবস্থা","তারিখ"]].concat(S.tx.slice().sort((a,b)=>a.id<b.id?1:-1).map(x=>[x.id,userOf(x.uid).name||"",TXT[x.type]||x.type,methodOf(x),x.amount,(ST[x.status]||ST.done)[0],x.date||""]));
-  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
-  return `<div class="card"><b>লেনদেন রিপোর্ট (CSV)</b><div class="muted" style="margin:6px 0">নিচের লেখা কপি করে Excel-এ পেস্ট করুন।</div>
-    <textarea id="csv" rows="12" readonly style="font-family:monospace;font-size:12px">${esc(csv)}</textarea>
-    <button class="btn" onclick="copyCsv()">কপি করুন</button></div>`;
+  return `<div class="card"><b>লেনদেন রিপোর্ট</b>
+    <div class="muted" style="margin:6px 0">PDF বাটনে চাপলে প্রিন্ট উইন্ডো আসবে। সেখানে "Save as PDF" বা "PDF হিসেবে সেভ" বেছে নিন।</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="printReport()">PDF সেভ করুন</button><button class="btn g" onclick="txCsv()">Excel (CSV)</button></div>
+    <div class="muted" style="margin-top:8px">মোট লেনদেন: ${bn(S.tx.length)}টি</div></div>`;
+}
+function printReport(){
+  const rows=S.tx.slice().sort((a,b)=>a.id<b.id?1:-1);
+  const done=x=>x.status==="approved"||x.status==="done";
+  const sumT=f=>rows.filter(f).reduce((t,b)=>t+(b.amount||0),0);
+  const body=rows.map(x=>{const u=userOf(x.uid);return `<tr><td>${dateLabel(x.date)}</td><td>${esc(u.name||"")}<br><small>${esc(u.phone||"")}</small></td><td>${esc(TXT[x.type]||x.type)}</td><td>${esc(methodOf(x))}</td><td style="text-align:right">${taka(x.amount)}</td><td>${esc(x.trxId||x.to||"")}</td><td>${(ST[x.status]||ST.done)[0]}</td></tr>`;}).join("");
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>লেনদেন রিপোর্ট</title><style>
+    body{font-family:"Noto Sans Bengali",sans-serif;padding:20px;color:#111}
+    h1{font-size:20px;margin:0 0 4px} table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}
+    th,td{border:1px solid #bbb;padding:6px;vertical-align:top} th{background:#eee}
+    .sum td{border:none;padding:3px 6px 3px 0}
+    @media print{@page{size:A4;margin:14mm}}</style></head><body>
+    <h1>সোনালি হিসাব — লেনদেন রিপোর্ট</h1><div>তারিখ: ${dateLabel(today(0))}</div>
+    <table class="sum"><tr><td>মোট লেনদেন:</td><td>${bn(rows.length)}টি</td><td>সম্পন্ন:</td><td>${bn(rows.filter(done).length)}টি</td></tr>
+    <tr><td>সম্পন্ন অ্যাড মানি:</td><td>${taka(sumT(x=>done(x)&&x.type==="add"))}</td><td>সম্পন্ন ট্রান্সফার/উত্তোলন:</td><td>${taka(sumT(x=>done(x)&&(x.type==="withdraw"||x.type==="send"||x.type==="tally")))}</td></tr></table>
+    <table><thead><tr><th>তারিখ</th><th>ইউজার</th><th>ধরন</th><th>মাধ্যম</th><th>পরিমাণ</th><th>TrxID/নম্বর</th><th>অবস্থা</th></tr></thead><tbody>${body}</tbody></table>
+    </body></html>`;
+  const f=document.createElement("iframe");
+  f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+  document.body.appendChild(f);
+  const d=f.contentWindow.document; d.open(); d.write(html); d.close();
+  setTimeout(()=>{ f.contentWindow.focus(); f.contentWindow.print(); setTimeout(()=>f.remove(),3000); },400);
 }
 function settingsPage(){
   const s=S.settings, pay=s.payment||{}, f=s.features||{}, l=s.limits||{}, d=s.daily||{}, a=s.app||{};
@@ -347,7 +368,7 @@ function settingsPage(){
     <div class="card"><b>অ্যাপ আপডেট</b><label>নতুন সংস্করণ (যেমন 1.1.0)</label><input id="ap-v" value="${esc(a.version||"")}"><label>আপডেট লিংক</label><input id="ap-u" value="${esc(a.url||"")}" placeholder="https://..."><label>বার্তা</label><input id="ap-n" value="${esc(a.note||"")}">
       <div style="display:flex;gap:8px;align-items:center;margin:6px 0"><span>বাধ্যতামূলক</span><button class="btn sm ${a.force?'':'g'}" onclick="toggleForce()">${a.force?'হ্যাঁ':'না'}</button></div>
       <button class="btn" onclick="saveApp()">প্রকাশ করুন</button></div>
-    <div class="card"><b>বিজ্ঞাপন (হোমের ব্যানার)</b>${ads}<label>লেখা</label><input id="ad-t"><label>ক্লিক করলে যাবে (ঐচ্ছিক)</label><input id="ad-l" placeholder="https://..."><label>ছবির লিংক</label><input id="ad-i" placeholder="https://...jpg"><label>শর্ট ভিডিওর লিংক (mp4, ঐচ্ছিক)</label><input id="ad-v" placeholder="https://...mp4"><button class="btn" onclick="addAd()">যোগ করুন</button></div>
+    <div class="card"><b>বিজ্ঞাপন (হোমের ব্যানার)</b>${ads}<label>লেখা</label><input id="ad-t"><label>ক্লিক করলে যাবে (ঐচ্ছিক)</label><input id="ad-l" placeholder="https://..."><label>ছবির লিংক</label><input id="ad-i" placeholder="https://...jpg"><label>শর্ট ভিডিওর লিংক (mp4, ঐচ্ছিক)</label><input id="ad-v" placeholder="https://...mp4"><label>এনিমেশন</label><select id="ad-a"><option value="none">কোনো নয়</option><option value="fade">ফেড (ধীরে আসবে)</option><option value="slide">স্লাইড (ডান থেকে)</option><option value="zoom">জুম</option></select><button class="btn" onclick="addAd()">যোগ করুন</button></div>
   </div>
   <div class="grid2">
     <div class="card"><b>সেবা তালিকা (ইউজারের সেবাসমূহ)</b>${svc}<label>ধরন</label><select id="sv-c"><option value="doctor">ডাক্তার</option><option value="hospital">হাসপাতাল</option><option value="pharmacy">ফার্মেসি/ওষুধ</option><option value="ambulance">অ্যাম্বুলেন্স</option><option value="mistri">মিস্ত্রি/কারিগর</option><option value="labour">দিনমজুর</option><option value="krishi">কৃষি সেবা</option><option value="market">বাজার দর</option><option value="transport">পরিবহন</option><option value="courier">কুরিয়ার</option><option value="job">চাকরি ও নিয়োগ</option><option value="lost">হারানো-পাওয়া</option><option value="rent">বাড়ি ভাড়া</option><option value="edu">শিক্ষা ও আবেদন</option><option value="news">এলাকার খবর</option></select><label>নাম</label><input id="sv-n"><label>মোবাইল</label><input id="sv-p"><label>এলাকা</label><input id="sv-a"><button class="btn" onclick="addSvc()">যোগ করুন</button></div>
