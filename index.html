@@ -84,6 +84,36 @@ body.blue .tile:hover{box-shadow:0 12px 26px rgba(47,79,216,.18)}
 body.blue .card{border:1px solid #E1E8FF;box-shadow:0 8px 22px rgba(47,79,216,.08)}
 body.blue h2{color:#2F4FD8}
 body.blue .btn{background:linear-gradient(135deg,#5B7CFF,#2F4FD8);box-shadow:0 8px 18px rgba(47,79,216,.3)}
+
+/* ===== Step 1: premium green & white design (all user pages) ===== */
+body,body.blue{background:linear-gradient(180deg,#EEF8F2 0%,#F6FBF8 55%,#FFFFFF 100%) !important;font-family:"Noto Sans Bengali","Kalpurush","Nirmala UI",system-ui,sans-serif;color:#0F2A1C}
+.wrap{max-width:1000px}
+.top,body.blue .top{background:linear-gradient(135deg,#0E7A3E 0%,#0B5D2E 60%,#064E2A 100%) !important;border-radius:28px;box-shadow:0 16px 36px rgba(6,78,42,.28);position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.07)}
+.bell,body.blue .bell{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.card,body.blue .card{background:#FFFFFF !important;border:1px solid #DDF0E4 !important;border-radius:24px !important;box-shadow:0 10px 28px rgba(11,93,46,.08) !important}
+.tile,body.blue .tile{background:#FFFFFF !important;border:1px solid #DDF0E4 !important;border-radius:24px !important;box-shadow:0 10px 26px rgba(11,93,46,.09) !important}
+.tile:hover,body.blue .tile:hover{box-shadow:0 16px 34px rgba(11,93,46,.16) !important}
+.tile b{color:#0F2A1C;font-weight:700}
+.ico,body.blue .ico{background:linear-gradient(135deg,#E8F7EE,#CFEEDC) !important;box-shadow:inset 0 0 0 1px #BFE6CF !important}
+.ico svg,body.blue .ico svg{stroke:#0B5D2E !important}
+h2,body.blue h2{color:#0B5D2E !important;font-weight:800;letter-spacing:.1px}
+.muted{color:#5E7A6A}
+.btn,body.blue .btn{background:linear-gradient(135deg,#12863F,#0B5D2E) !important;border-radius:18px !important;box-shadow:0 12px 24px rgba(11,93,46,.28) !important;font-weight:700}
+.btn.gh,body.blue .btn.gh{background:#FFFFFF !important;color:#0B5D2E !important;border:1.5px solid #0B5D2E !important;box-shadow:none !important}
+input,select{border:1.5px solid #CFE8D9 !important;border-radius:16px !important;background:#FFFFFF}
+input:focus,select:focus{border-color:#12863F !important;box-shadow:0 0 0 4px rgba(18,134,63,.14) !important}
+.row{border-bottom:1px solid #EAF5EE}
+.pill.ok{background:#DDF5E4 !important;color:#14672F !important}
+.tabs button.on,.tabs .on,.tog button.on{background:linear-gradient(135deg,#12863F,#0B5D2E) !important;color:#fff !important}
+.tabs button,.tabs a{background:#EEF8F2 !important;border-radius:16px !important}
+.nav,body.blue .nav{background:rgba(255,255,255,.96) !important;border-top:none !important;border-radius:28px 28px 0 0 !important;box-shadow:0 -12px 32px rgba(11,93,46,.12) !important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.nav a{color:#5E7A6A}
+.nav a.on,body.blue .nav a.on{color:#0B5D2E !important}
+.nav a.on svg,body.blue .nav a.on svg{stroke:#0B5D2E !important;fill:#E8F7EE !important}
+.avatar{background:linear-gradient(135deg,#0E7A3E,#0B5D2E) !important;color:#fff !important;box-shadow:0 8px 18px rgba(11,93,46,.25)}
+.toast{background:#0B3D20 !important;border-radius:18px !important}
+@media(min-width:760px){.grid{gap:22px}.wrap{padding:22px 24px 46px}}
 </style>
 </head>
 <body>
