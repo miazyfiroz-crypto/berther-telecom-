@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>আমার গ্রাম – এডমিন প্যানেল</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<style>
+@font-face{font-family:"ShohidShafkat";src:url("fonts/LiShohidShafkatSamir-Unicode.ttf") format("truetype");font-display:swap}
+
+@font-face{font-family:"LiSabbir";src:url("fonts/LiSabbirSorolota-Unicode.ttf") format("truetype");font-display:swap}
+
+*{box-sizing:border-box}
+body{margin:0;font-family:"LiSabbir","Noto Sans Bengali","Kalpurush",system-ui,sans-serif;background:#F1F7F3;color:#14201A;min-height:100vh}
+.shell{display:flex;min-height:100vh}
+aside{width:250px;flex-shrink:0;background:linear-gradient(180deg,#0B5D2E,#0F4D27);color:#E8F5EC;padding:18px 12px;display:flex;flex-direction:column}
+.logo{text-align:center;color:#fff}
+.logo img{width:96px;height:96px;border-radius:50%;background:#fff;object-fit:contain}
+.nav{margin-top:18px}
+.nav button{display:flex;gap:10px;align-items:center;width:100%;background:none;border:none;color:#E8F5EC;padding:10px 12px;border-radius:12px;font-size:14px;cursor:pointer;text-align:left;margin-bottom:4px}
+.nav button.on{background:#1E8E3E;color:#fff;font-weight:700}
+.badge{margin-left:auto;background:#E53935;color:#fff;border-radius:99px;padding:1px 8px;font-size:11px}
+main{flex:1;padding:20px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:linear-gradient(90deg,#1E8E3E,#0B5D2E);color:#fff;border-radius:18px;padding:16px 20px;margin-bottom:16px}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 4px 16px rgba(20,60,30,.08);margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.stat{border-radius:18px;padding:14px;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.btn{background:#1E8E3E;color:#fff;border:none;border-radius:12px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:14px;font-family:inherit}
+.btn.red{background:#D32F2F}
+.btn.g{background:#fff;color:#1E8E3E;border:1px solid #1E8E3E}
+.btn.sm{padding:6px 10px;font-size:12px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #CFE5D6;border-radius:12px;font-size:14px;font-family:inherit;background:#fff;margin-bottom:6px}
+label{display:block;font-size:13px;color:#44604E;margin:8px 0 4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 8px;border-bottom:1px solid #E6F0E9;text-align:left;vertical-align:middle}
+th{background:#F3FAF5;color:#44604E}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.p-wait{background:#FFF4D6;color:#8A5A00}.p-ok{background:#DDF5E4;color:#1E6B34}.p-no{background:#FDE4E4;color:#9B1C1C}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{border:1px solid #CFE5D6;background:#fff;border-radius:99px;padding:7px 14px;cursor:pointer;font-size:13px;font-family:inherit}
+.tabs button.on{background:#1E8E3E;color:#fff;border-color:#1E8E3E}
+.muted{color:#6B7A70;font-size:12px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.sheet{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:440px;max-height:90vh;overflow:auto}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#0B5D2E,#1E8E3E);padding:16px}
+.login .box{background:#fff;border-radius:22px;padding:26px;width:100%;max-width:380px}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#14201A;color:#fff;padding:10px 16px;border-radius:12px;z-index:60}
+@media(max-width:900px){.shell{flex-direction:column}aside{width:100%}.grid2{grid-template-columns:1fr}}
+h2,.head div:first-child>div:first-child,.hdr,.card b,.cstat b{font-family:"ShohidShafkat","LiSabbir",sans-serif}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyAKTRy6I6wvKKlR96DfHPN7HXbxWcWFD2Q",
+  authDomain:"berther-telecom-a81ec.firebaseapp.com",
+  projectId:"berther-telecom-a81ec",
+  storageBucket:"berther-telecom-a81ec.firebasestorage.app",
+  messagingSenderId:"309372952524",
+  appId:"1:309372952524:web:fbc780dd472d1a79f24769"
+});
+const AUTH=firebase.auth(), DBX=firebase.firestore(), FN=firebase.app().functions("asia-south1");
+
+/* ---------- basics ---------- */
+const BN="০১২৩৪৫৬৭৮৯";
+const bn=n=>Math.round(Number(n)||0).toLocaleString("en-US").replace(/\d/g,d=>BN[d]);
+const taka=n=>"৳ "+bn(n);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function today(o){const d=new Date();d.setDate(d.getDate()+o);return d.toISOString().slice(0,10)}
+const dateLabel=iso=>String(iso||"").split("-").reverse().join("/");
+const nid=()=>"T"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const TXT={add:"অ্যাড মানি",withdraw:"ব্যাংক ট্রান্সফার",recharge:"মোবাইল রিচার্জ",send:"ওয়ালেট ট্রান্সফার",tally:"টালি ট্রান্সফার",collect:"কালেকশন",bill:"বিল পেমেন্ট",sale:"বিক্রি",expense:"খরচ",drive:"ড্রাইভ"};
+const ST={pending:["পেন্ডিং","p-wait"],approved:["অনুমোদিত","p-ok"],done:["সম্পন্ন","p-ok"],rejected:["বাতিল","p-no"]};
+const LANES=[{k:"add-bkash",l:"বিকাশ অ্যাড মানি",t:"add",m:"বিকাশ"},{k:"add-nagad",l:"নগদ অ্যাড মানি",t:"add",m:"নগদ"},{k:"out-bkash",l:"বিকাশ ক্যাশ আউট",t:"withdraw",m:"বিকাশ"},{k:"out-nagad",l:"নগদ ক্যাশ আউট",t:"withdraw",m:"নগদ"},{k:"add-afc",l:"AFC অ্যাড মানি",t:"add",m:"AFC"},{k:"out-afc",l:"AFC ক্যাশ আউট",t:"withdraw",m:"AFC"}];
+const MKEY={"বিকাশ":"bkash","নগদ":"nagad","রকেট":"rocket","ব্যাংক":"bank"};
+const isReq=x=>["add","withdraw","recharge","drive","send","tally","collect","bill"].includes(x.type);
+const methodOf=x=>x.method||(String(x.note||"").indexOf("নগদ")===0?"নগদ":"বিকাশ");
+
+const S={user:null,err:"",loginEmail:"",loginPass:"",page:"dash",lane:"add-bkash",st:"pending",q:"",
+  users:[],wallets:{},tx:[],hisab:[],settings:{},audit:[],busy:{},modal:null,md:{},subs:[],kyc:[],biz:[],ledger:[],notes:[]};
+
+const userOf=uid=>S.users.find(u=>u.id===uid)||{};
+const pending=()=>S.tx.filter(x=>isReq(x)&&x.status==="pending");
+function log(a){S.audit.unshift({t:new Date().toLocaleTimeString("bn-BD"),who:S.user?S.user.email:"",act:a})}
+function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function go(p){S.page=p;S.q="";render()}
+function closeM(){S.modal=null;render()}
+
+/* ---------- live data (admin reads everything) ---------- */
+function start(){
+  const sub=(ref,cb)=>S.subs.push(ref.onSnapshot(cb,e=>console.warn(e)));
+  sub(DBX.doc("settings/main"),s=>{S.settings=s.exists?s.data():{};render()});
+  sub(DBX.collection("users"),q=>{S.users=q.docs.map(d=>({id:d.id,...d.data()}));render()});
+  sub(DBX.collection("wallets"),q=>{S.wallets={};q.docs.forEach(d=>{S.wallets[d.id]=d.data().balance||0});render()});
+  sub(DBX.collection("wallet_tx"),q=>{S.tx=q.docs.map(d=>({id:d.id,...d.data()}));render()});
+  sub(DBX.collection("hisab"),q=>{S.hisab=q.docs.map(d=>({id:d.id,...d.data()}));render()});
+  sub(DBX.collection("kyc"),q=>{S.kyc=q.docs.map(d=>({id:d.id,...d.data()}));render()});
+  sub(DBX.collection("biz"),q=>{S.biz=q.docs.map(d=>({id:d.id,...d.data()}));render()});
+  sub(DBX.collection("ledger"),q=>{S.ledger=q.docs.map(d=>({id:d.id,...d.data()}));render()});
+  sub(DBX.collection("biz_notes"),q=>{S.notes=q.docs.map(d=>({id:d.id,...d.data()}));render()});
+}
+function stop(){S.subs.forEach(u=>{try{u()}catch(e){}});S.subs=[];S.users=[];S.wallets={};S.tx=[];S.hisab=[];}
+
+/* ---------- actions ---------- */
+async function login(){
+  S.err="";
+  try{ await AUTH.signInWithEmailAndPassword(S.loginEmail.trim(),S.loginPass); S.loginPass=""; }
+  catch(e){ S.err="ইমেইল বা পাসওয়ার্ড ভুল"; }
+  render();
+}
+function openDecide(id,ok){S.modal={t:"decide",id,ok};S.md={note:""};render()}
+function openUser(uid){S.modal={t:"user",uid};S.md={amt:"",note:"এডমিন সমন্বয়"};render()}
+
+// Approve / reject in one transaction: a request can be finished only once.
+async function decide(id,ok,note){
+  if(S.busy[id])return; S.busy[id]=1;
+  const ref=DBX.doc("wallet_tx/"+id);
+  const DEBIT=["withdraw","recharge","bill","send","tally"];
+  try{
+    await DBX.runTransaction(async tr=>{
+      const snap=await tr.get(ref);
+      if(!snap.exists) throw new Error("missing");
+      const t=snap.data();
+      if(t.status!=="pending") throw new Error("done");
+      if(ok){
+        if(t.type==="add"){
+          const w=DBX.doc("wallets/"+t.uid); const ws=await tr.get(w);
+          tr.set(w,{balance:((ws.exists&&ws.data().balance)||0)+t.amount});
+        } else if(DEBIT.includes(t.type)){
+          const w=DBX.doc("wallets/"+t.uid); const ws=await tr.get(w);
+          const cur=(ws.exists&&ws.data().balance)||0;
+          if(cur<t.amount) throw new Error("balance");
+          let toRef=null, toCur=0;
+          if(t.toUid){ toRef=DBX.doc("wallets/"+t.toUid); const rs=await tr.get(toRef); toCur=(rs.exists&&rs.data().balance)||0; }
+          tr.set(w,{balance:cur-t.amount});
+          if(toRef) tr.set(toRef,{balance:toCur+t.amount});
+        } else if(t.type==="collect"){
+          const payer=DBX.doc("wallets/"+t.toUid); const ps=await tr.get(payer);
+          const pc=(ps.exists&&ps.data().balance)||0;
+          if(pc<t.amount) throw new Error("balance");
+          const me=DBX.doc("wallets/"+t.uid); const ms=await tr.get(me);
+          const mc=(ms.exists&&ms.data().balance)||0;
+          tr.set(payer,{balance:pc-t.amount}); tr.set(me,{balance:mc+t.amount});
+        }
+      }
+      tr.update(ref,{status:ok?"approved":"rejected",note:note||t.note||"",decidedAt:new Date().toISOString(),decidedBy:S.user.email});
+    });
+    log((ok?"অনুমোদন ":"বাতিল ")+id); toast(ok?"অনুমোদন হয়েছে":"বাতিল হয়েছে");
+  }catch(e){
+    alert(e.message==="done"?"এই রিকোয়েস্ট আগেই প্রক্রিয়া হয়েছে":e.message==="balance"?"ব্যালেন্স যথেষ্ট নয়":e.message==="missing"?"রিকোয়েস্ট পাওয়া যায়নি":"কাজটি সম্পন্ন হয়নি");
+  }finally{ delete S.busy[id]; S.modal=null; render(); }
+}
+
+async function adjust(uid,kind){
+  const a=parseFloat(S.md.amt);
+  if(!a||a<=0) return alert("সঠিক পরিমাণ লিখুন");
+  const cur=S.wallets[uid]||0;
+  if(kind==="deduct"&&a>cur) return alert("ব্যালেন্সের বেশি কাটা যাবে না");
+  try{
+    await DBX.doc("wallets/"+uid).set({balance:kind==="add"?cur+a:cur-a});
+    await DBX.doc("wallet_tx/"+nid()).set({type:kind==="add"?"add":"withdraw",amount:a,note:"এডমিন: "+(S.md.note||"সমন্বয়"),to:"",method:"",status:"done",date:today(0),uid});
+    log((kind==="add"?"যোগ ":"কাটা ")+taka(a)+" · "+(userOf(uid).name||uid));
+    toast("ব্যালেন্স আপডেট হয়েছে"); S.modal=null; render();
+  }catch(e){ alert("সমন্বয় হয়নি") }
+}
+
+async function toggleBlock(uid){
+  const u=userOf(uid);
+  try{ await DBX.doc("users/"+uid).update({blocked:!u.blocked}); log((u.blocked?"আনব্লক ":"ব্লক ")+(u.name||uid)); }
+  catch(e){ alert("কাজটি হয়নি") }
+}
+
+async function saveS(patch){
+  try{ await DBX.doc("settings/main").update(patch); log("সেটিংস আপডেট"); toast("সেভ হয়েছে"); }
+  catch(e){ alert("সেভ হয়নি") }
+}
+function saveLimits(){ saveS({limits:{daily:+(document.getElementById("lm-d").value||0),perTx:+(document.getElementById("lm-p").value||0)}}) }
+function saveDaily(){ saveS({daily:{sale:+(document.getElementById("dy-s").value||0),exp:+(document.getElementById("dy-e").value||0),date:today(0)}}) }
+function saveApp(){
+  const v=document.getElementById("ap-v").value.trim(), u=document.getElementById("ap-u").value.trim();
+  if(v&&!/^\d+(\.\d+)*$/.test(v)) return alert("সংস্করণ লিখুন, যেমন 1.1.0");
+  if(u&&!/^https?:\/\//.test(u)) return alert("লিংক https:// দিয়ে শুরু হতে হবে");
+  saveS({app:{version:v,url:u,note:document.getElementById("ap-n").value.trim(),force:!!(S.settings.app||{}).force}});
+}
+function toggleForce(){ const a=S.settings.app||{}; saveS({"app.force":!a.force}) }
+function addSvc(){
+  const name=document.getElementById("sv-n").value.trim(); if(!name) return alert("নাম লিখুন");
+  saveS({services:[...(S.settings.services||[]),{id:nid(),cat:document.getElementById("sv-c").value,name,phone:document.getElementById("sv-p").value.trim(),area:document.getElementById("sv-a").value.trim()}]});
+}
+function rmSvc(id){ saveS({services:(S.settings.services||[]).filter(x=>x.id!==id)}) }
+function addOffer(){
+  const name=document.getElementById("of-n").value.trim(), price=parseFloat(document.getElementById("of-p").value);
+  if(!name) return alert("নাম লিখুন"); if(!(price>=0)) return alert("সঠিক দাম লিখুন");
+  saveS({offers:[...(S.settings.offers||[]),{id:nid(),kind:document.getElementById("of-k").value,op:document.getElementById("of-o").value.trim(),name,price,days:parseInt(document.getElementById("of-d").value)||0}]});
+}
+function rmOffer(id){ saveS({offers:(S.settings.offers||[]).filter(x=>x.id!==id)}) }
+function addAd(){
+  const img=AD_IMG||document.getElementById("ad-i").value.trim();
+  const video=document.getElementById("ad-v").value.trim();
+  if(!img&&!video) return alert("ছবি বা ভিডিওর লিংক দিন");
+  if(img&&!img.startsWith("data:")&&!/^https?:\/\//.test(img)) return alert("ছবির লিংক https:// দিয়ে শুরু হতে হবে");
+  if(video&&!/^https?:\/\//.test(video)) return alert("ভিডিওর লিংক https:// দিয়ে শুরু হতে হবে");
+  saveS({ads:[...(S.settings.ads||[]),{id:nid(),text:document.getElementById("ad-t").value.trim(),link:document.getElementById("ad-l").value.trim(),img,video,anim:document.getElementById("ad-a").value}]});
+}
+function qrFile(k,input){
+  const f=input.files&&input.files[0]; if(!f) return;
+  const url=URL.createObjectURL(f); const img=new Image();
+  img.onload=()=>{
+    const sc=Math.min(1,400/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");
+    c.width=Math.max(1,Math.round(img.width*sc)); c.height=Math.max(1,Math.round(img.height*sc));
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);
+    saveS({["payment."+k+".qr"]:c.toDataURL("image/jpeg",0.85)});
+  };
+  img.onerror=()=>{ URL.revokeObjectURL(url); alert("ছবি পড়া যায়নি"); };
+  img.src=url;
+}
+function rmAd(id){ saveS({ads:(S.settings.ads||[]).filter(x=>x.id!==id)}) }
+function pubNotice(){
+  const t=document.getElementById("nt").value.trim(); if(!t) return alert("নোটিশ লিখুন");
+  saveS({notice:{text:t,at:new Date().toLocaleString("bn-BD")}});
+}
+function copyCsv(){ const t=document.getElementById("csv"); t.select(); try{ document.execCommand("copy"); toast("কপি হয়েছে") }catch(e){ alert("নিজে সিলেক্ট করে কপি করুন") } }
+
+/* ---------- small view helpers ---------- */
+const mini=(bg,l,v)=>`<div style="background:${bg};border-radius:14px;padding:12px;text-align:center"><div style="font-size:13px;font-weight:700">${l}</div><div style="font-size:24px;font-weight:800">${bn(v)}</div></div>`;
+const qb=(i,l,p)=>`<button onclick="go('${p}')" style="background:#F3FAF5;border:1px solid #CFE5D6;border-radius:14px;padding:12px 6px;cursor:pointer;font-weight:700;color:#0B5D2E;font-family:inherit">${i}<br>${l}</button>`;
+const stat=(bg,i,l,v)=>`<div class="stat" style="background:${bg}"><div style="font-size:13px;opacity:.9">${i} ${l}</div><div style="font-size:21px;font-weight:800;margin-top:4px">${v}</div></div>`;
+function acts(x){
+  return x.status==="pending"
+    ?`<button class="btn sm" onclick="openDecide('${x.id}',true)">অনুমোদন</button> <button class="btn sm red" onclick="openDecide('${x.id}',false)">বাতিল</button>`
+    :`<span class="muted">${esc(x.note||"—")}</span>`;
+}
+function txTable(list,withActs){
+  if(!list.length) return '<div class="muted" style="padding:14px 0">কোনো তথ্য নেই</div>';
+  return `<div style="overflow:auto"><table><thead><tr><th>ইউজার</th><th>ধরন</th><th>মাধ্যম</th><th>পরিমাণ</th><th>TrxID / নম্বর</th><th>তারিখ</th><th>অবস্থা</th>${withActs?"<th>কাজ</th>":""}</tr></thead><tbody>${list.map(x=>{
+    const u=userOf(x.uid), s=ST[x.status]||ST.done;
+    return `<tr><td><b>${esc(u.name||"—")}</b><div class="muted">${esc(u.phone||"")}</div></td><td>${TXT[x.type]||esc(x.type)}</td><td>${esc(methodOf(x))}</td><td><b>${taka(x.amount)}</b></td><td>${esc(x.trxId||x.to||"")}</td><td>${dateLabel(x.date)}</td><td><span class="pill ${s[1]}">${s[0]}</span></td>${withActs?`<td>${acts(x)}</td>`:""}</tr>`;
+  }).join("")}</tbody></table></div>`;
+}
+function chart(){
+  const days=[];
+  for(let i=6;i>=0;i--){ const d=today(-i); days.push({d,v:S.hisab.filter(x=>x.type==="sale"&&x.date===d).reduce((a,b)=>a+b.amount,0)}); }
+  const max=Math.max(...days.map(x=>x.v),1), W=520, H=180, p=26;
+  const pts=days.map((x,i)=>[p+i*((W-2*p)/6), H-p-(x.v/max)*(H-2*p)]);
+  const line=pts.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ");
+  const area=`${p},${H-p} ${line} ${W-p},${H-p}`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin-top:8px"><polygon points="${area}" fill="rgba(30,142,62,.15)"/><polyline points="${line}" fill="none" stroke="#1E8E3E" stroke-width="3"/>${pts.map((q,i)=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="4" fill="#1E8E3E"/><text x="${q[0].toFixed(1)}" y="${H-6}" font-size="11" text-anchor="middle" fill="#555">${days[i].d.slice(5)}</text>`).join("")}</svg>`;
+}
+
+/* ---------- pages ---------- */
+function weekChart(){
+  const days=[];
+  for(let i=6;i>=0;i--){ const d=today(-i); const list=S.tx.filter(x=>x.date===d); days.push({d,c:list.length,v:list.reduce((t,b)=>t+(b.amount||0),0)}); }
+  const W=560,H=200,p=28;
+  const maxC=Math.max(...days.map(x=>x.c),1), maxV=Math.max(...days.map(x=>x.v),1);
+  const pts=(f,mx)=>days.map((x,i)=>[p+i*((W-2*p)/6), H-p-(f(x)/mx)*(H-2*p)]);
+  const pc=pts(x=>x.c,maxC), pv=pts(x=>x.v,maxV);
+  const line=arr=>arr.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><polyline points="${line(pv)}" fill="none" stroke="#9FD8B5" stroke-width="3"/><polyline points="${line(pc)}" fill="none" stroke="#0B5D2E" stroke-width="3"/>${pc.map((q,i)=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="4" fill="#0B5D2E"/><text x="${q[0].toFixed(1)}" y="${H-6}" font-size="11" text-anchor="middle" fill="#555">${days[i].d.slice(5)}</text>`).join("")}</svg><div class="muted" style="margin-top:6px"><span style="color:#0B5D2E">●</span> লেনদেন সংখ্যা &nbsp; <span style="color:#9FD8B5">●</span> ভলিউম (৳)</div>`;
+}
+function dash(){
+  const t0=today(0);
+  const sumW=Object.values(S.wallets).reduce((a,b)=>a+b,0);
+  const done=x=>x.status==="approved"||x.status==="done";
+  const vol=S.tx.filter(done).reduce((a,b)=>a+(b.amount||0),0);
+  const todayTx=S.tx.filter(x=>x.date===t0);
+  const newU=S.users.filter(u=>String(u.createdAt||"").slice(0,10)===t0).length;
+  const okT=todayTx.filter(done).length, failT=todayTx.filter(x=>x.status==="rejected").length;
+  const pend=pending().length;
+  const kpi=(bg,ic,l,v,sub)=>`<div class="kpi"><div class="kico" style="background:${bg}">${ic}</div><div class="muted">${l}</div><b>${v}</b>${sub?`<small>${sub}</small>`:""}</div>`;
+  const qa=[["users","👥","ইউজার"],["mfs","📲","বিকাশ/নগদ"],["tx","🧾","লেনদেন"],["rep","📈","রিপোর্ট"],["kyc","🪪","NID যাচাই"],["notice","📢","নোটিশ"],["settings","💰","সার্ভিস চার্জ"],["settings","🎨","থিম"],["settings","🖼️","বিজ্ঞাপন"],["audit","📜","অডিট লগ"]]
+    .map(([p,i,l])=>`<button onclick="go('${p}')"><span>${i}</span>${l}</button>`).join("");
+  const recent=S.tx.slice().sort((a,b)=>a.id<b.id?1:-1).slice(0,6).map(x=>{const u=userOf(x.uid); const st=ST[x.status]||ST.done; return `<div class="row"><div><b>${esc(u.name||"—")}</b><div class="muted">${esc(TXT[x.type]||x.type)} · ${esc(methodOf(x))}</div></div><div style="text-align:right"><b>${taka(x.amount)}</b><div><span class="pill ${st[1]}">${st[0]}</span></div></div></div>`;}).join("")||'<div class="muted">কোনো লেনদেন নেই</div>';
+  return `<div class="kpis">
+    ${kpi("#E8F7EE","👥","মোট ইউজার",bn(S.users.length),bn(S.users.filter(u=>!u.blocked).length)+" জন সক্রিয়")}
+    ${kpi("#EEF0FF","👛","মোট ওয়ালেট",taka(sumW))}
+    ${kpi("#F3E8FF","🔁","মোট লেনদেন",bn(S.tx.length),bn(okT)+" টি আজ")}
+    ${kpi("#FFF4E0","💰","মোট ভলিউম",taka(vol))}
+  </div>
+  <div class="dsec"><h3>দ্রুত অ্যাকশন</h3><div class="qa">${qa}</div></div>
+  <div class="dgrid">
+    <div class="dsec"><h3>সাম্প্রতিক লেনদেন</h3>${recent}<div style="margin-top:10px"><button class="btn g" onclick="go('tx')">সব লেনদেন দেখুন</button></div></div>
+    <div class="dsec"><h3>লেনদেন ও ভলিউম (গত ৭ দিন)</h3>${weekChart()}</div>
+  </div>
+  <div class="mini4">
+    <div><span class="muted">নতুন ইউজার (আজ)</span><b>${bn(newU)}</b></div>
+    <div><span class="muted">সফল লেনদেন (আজ)</span><b>${bn(okT)}</b></div>
+    <div><span class="muted">বাতিল লেনদেন (আজ)</span><b>${bn(failT)}</b></div>
+    <div><span class="muted">পেন্ডিং রিকোয়েস্ট</span><b>${bn(pend)}</b></div>
+  </div>
+  <div class="dsec" style="background:linear-gradient(90deg,#E8F7EE,#F4FBF7)"><b style="color:#0B5D2E">🛡️ নিরাপদ লেনদেন, নিশ্চিন্ত থাকুন</b> <span class="muted">· ওয়ালেট PIN, NID যাচাই ও ডাবল-লেনদেন প্রতিরোধ চালু আছে</span></div>`;
+}
+function mfsPage(){
+  const lane=LANES.find(l=>l.k===S.lane)||LANES[0];
+  const q=(S.q||"").trim();
+  const list=S.tx.filter(x=>x.type===lane.t&&methodOf(x)===lane.m&&(S.st==="all"||x.status===S.st))
+    .filter(x=>{ if(!q) return true; const u=userOf(x.uid); return [u.name,u.phone,x.trxId,x.to].join(" ").includes(q); })
+    .sort((a,b)=>a.id<b.id?1:-1);
+  return `<div class="card" style="background:#FFF8E6;color:#8A5A00">⚠️ অনুমোদনের আগে বিকাশ/নগদ মার্চেন্ট অ্যাপে TrxID ও পরিমাণ মিলিয়ে নিন। শুধু TrxID দেখে টাকা জমা ধরে নেবেন না।</div>
+  <div class="card">
+    <div class="tabs">${LANES.map(l=>`<button class="${l.k===lane.k?'on':''}" onclick="S.lane='${l.k}';render()">${l.l} (${bn(S.tx.filter(x=>x.type===l.t&&methodOf(x)===l.m&&x.status==="pending").length)})</button>`).join("")}</div>
+    <div class="tabs">${[["pending","পেন্ডিং"],["approved","অনুমোদিত"],["rejected","বাতিল"],["all","সব"]].map(([k,l])=>`<button class="${S.st===k?'on':''}" onclick="S.st='${k}';render()">${l}</button>`).join("")}</div>
+    <input placeholder="নাম, নম্বর বা TrxID খুঁজুন" value="${esc(S.q)}" onchange="S.q=this.value;render()">
+    ${txTable(list,true)}
+  </div>`;
+}
+function usersPage(){
+  const q=(S.q||"").trim();
+  const list=S.users.filter(u=>!q||[u.name,u.phone].join(" ").includes(q)).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  const rows=list.map(u=>`<tr><td><b>${esc(u.name||"—")}</b></td><td>${esc(u.phone||"—")}</td><td><b>${taka(S.wallets[u.id]||0)}</b></td>
+    <td><span class="pill ${u.blocked?'p-no':'p-ok'}">${u.blocked?'ব্লক':'সক্রিয়'}</span></td>
+    <td><button class="btn sm" onclick="openUser('${esc(u.id)}')">বিস্তারিত</button> <button class="btn sm g" onclick="openEdit('${esc(u.id)}')">এডিট</button> <button class="btn sm ${u.blocked?'':'red'}" onclick="toggleBlock('${esc(u.id)}')">${u.blocked?'আনব্লক':'ব্লক'}</button></td></tr>`).join("")
+    ||'<tr><td colspan="5" class="muted">কোনো ইউজার নেই</td></tr>';
+  return `<div class="card"><input placeholder="নাম বা নম্বর খুঁজুন" value="${esc(S.q)}" onchange="S.q=this.value;render()">
+    <div style="overflow:auto"><table><thead><tr><th>ইউজার</th><th>মোবাইল</th><th>ওয়ালেট</th><th>অবস্থা</th><th>কাজ</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+function txPage(){
+  const list=filteredTx();
+  return `<div class="card"><input placeholder="নাম, TrxID বা নোট খুঁজুন" value="${esc(S.q)}" onchange="S.q=this.value;render()" style="margin-bottom:10px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn" onclick="txCsv()">CSV ডাউনলোড (${bn(list.length)}টি)</button><button class="btn red" onclick="delFiltered()">এই তালিকা মুছুন</button></div>
+    ${txTable(list.slice(0,300),false)}</div>`;
+}
+function noticePage(){
+  const n=S.settings.notice||{};
+  return `<div class="card"><b>বর্তমান নোটিশ</b><div style="margin:8px 0">${esc(n.text||"কোনো নোটিশ নেই")}</div><div class="muted">${esc(n.at||"")}</div></div>
+    <div class="card"><label>নতুন নোটিশ (ইউজার অ্যাপের হোমে দেখাবে)</label><textarea id="nt" rows="4"></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" onclick="pubNotice()">প্রকাশ করুন</button><button class="btn g" onclick="saveS({'notice.text':'','notice.at':''})">মুছুন</button></div></div>`;
+}
+function repPage(){
+  return `<div class="card"><b>লেনদেন রিপোর্ট</b>
+    <div class="muted" style="margin:6px 0">PDF বাটনে চাপলে প্রিন্ট উইন্ডো আসবে। সেখানে "Save as PDF" বা "PDF হিসেবে সেভ" বেছে নিন।</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="printReport()">PDF সেভ করুন</button><button class="btn g" onclick="txCsv()">Excel (CSV)</button></div>
+    <div class="muted" style="margin-top:8px">মোট লেনদেন: ${bn(S.tx.length)}টি</div></div>`;
+}
+function printReport(){
+  const rows=S.tx.slice().sort((a,b)=>a.id<b.id?1:-1);
+  const done=x=>x.status==="approved"||x.status==="done";
+  const sumT=f=>rows.filter(f).reduce((t,b)=>t+(b.amount||0),0);
+  const body=rows.map(x=>{const u=userOf(x.uid);return `<tr><td>${dateLabel(x.date)}</td><td>${esc(u.name||"")}<br><small>${esc(u.phone||"")}</small></td><td>${esc(TXT[x.type]||x.type)}</td><td>${esc(methodOf(x))}</td><td style="text-align:right">${taka(x.amount)}</td><td>${esc(x.trxId||x.to||"")}</td><td>${(ST[x.status]||ST.done)[0]}</td></tr>`;}).join("");
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>লেনদেন রিপোর্ট</title><style>
+    body{font-family:"Noto Sans Bengali",sans-serif;padding:20px;color:#111}
+    h1{font-size:20px;margin:0 0 4px} table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}
+    th,td{border:1px solid #bbb;padding:6px;vertical-align:top} th{background:#eee}
+    .sum td{border:none;padding:3px 6px 3px 0}
+    @media print{@page{size:A4;margin:14mm}}
+/* ===== Admin: new layout (reference design, our own colours) ===== */
+body.admin .aside,.aside{background:#FFFFFF !important;color:#0F2A1C !important;border-right:1px solid #E3EEE7;width:250px;flex-shrink:0;padding:18px 14px;display:flex;flex-direction:column}
+body.admin .aside button,.aside button{color:#33493C !important;background:transparent}
+body.admin .aside button.on,.aside button.on{background:linear-gradient(135deg,#12863F,#0B5D2E) !important;color:#fff !important;font-weight:700;box-shadow:0 10px 20px rgba(11,93,46,.25)}
+.ashell{display:flex;min-height:100vh;background:#F3F7F4}
+.abrand{display:flex;align-items:center;gap:10px;padding:6px 6px 16px}
+.abrand img{width:50px;height:50px;border-radius:50%;background:#fff}
+.abn{font-weight:800;color:#0B5D2E;font-size:17px}
+.absub{font-size:11px;color:#6B7A70}
+.anav{display:flex;flex-direction:column;gap:4px}
+.anav button{display:flex;align-items:center;gap:12px;width:100%;border:none;padding:11px 12px;border-radius:14px;cursor:pointer;font-family:inherit;font-size:14px;text-align:left}
+.ni{width:26px;text-align:center;font-size:16px}
+.anav .badge{margin-left:auto}
+.alogout{margin-top:auto;background:#FFFFFF;border:1px solid #F3B3AE;color:#B42318;border-radius:14px;padding:12px;font-family:inherit;font-weight:700;cursor:pointer}
+.amainwrap{flex:1;min-width:0;display:flex;flex-direction:column}
+.atop{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,#0B5D2E,#0E7A3E);color:#fff;padding:16px 22px;position:sticky;top:0;z-index:5}
+.atitle{font-size:20px;font-weight:800}
+.atopr{display:flex;align-items:center;gap:14px}
+.abell{position:relative;font-size:18px;background:rgba(255,255,255,.15);border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center}
+.abell i{position:absolute;top:-4px;right:-4px;background:#E53935;color:#fff;font-style:normal;font-size:11px;border-radius:99px;padding:1px 6px}
+.auser{display:flex;flex-direction:column;text-align:right;font-size:13px}
+.auser span{opacity:.8;font-size:12px}
+.amain{padding:20px 22px 40px;flex:1;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{background:#fff;border-radius:22px;padding:18px;box-shadow:0 10px 26px rgba(11,93,46,.08);border:1px solid #E3EEE7}
+.kico{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px}
+.kpi b{display:block;font-size:24px;color:#0F2A1C;margin-top:4px}
+.kpi small{color:#14672F;font-weight:700}
+.dsec{background:#fff;border-radius:22px;padding:18px;box-shadow:0 10px 26px rgba(11,93,46,.08);border:1px solid #E3EEE7;margin-top:16px}
+.dsec h3{margin:0 0 10px;color:#0B5D2E;font-size:16px}
+.qa{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.qa button{background:#F7FBF8;border:1px solid #E3EEE7;border-radius:20px;padding:16px 8px;cursor:pointer;font-family:inherit;font-weight:700;color:#0F2A1C}
+.qa button span{display:block;font-size:24px;margin-bottom:6px}
+.dgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+.mini4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.mini4 div{background:#fff;border-radius:18px;padding:14px;border:1px solid #E3EEE7}
+.mini4 b{font-size:20px;color:#0F2A1C;display:block;margin-top:4px}
+@media(max-width:900px){.ashell{flex-direction:column}.aside{width:100%}.kpis{grid-template-columns:1fr 1fr}.qa{grid-template-columns:repeat(3,1fr)}.dgrid{grid-template-columns:1fr}.mini4{grid-template-columns:1fr 1fr}}
+</style></head><body>
+    <h1>সোনালি হিসাব — লেনদেন রিপোর্ট</h1><div>তারিখ: ${dateLabel(today(0))}</div>
+    <table class="sum"><tr><td>মোট লেনদেন:</td><td>${bn(rows.length)}টি</td><td>সম্পন্ন:</td><td>${bn(rows.filter(done).length)}টি</td></tr>
+    <tr><td>সম্পন্ন অ্যাড মানি:</td><td>${taka(sumT(x=>done(x)&&x.type==="add"))}</td><td>সম্পন্ন ট্রান্সফার/উত্তোলন:</td><td>${taka(sumT(x=>done(x)&&(x.type==="withdraw"||x.type==="send"||x.type==="tally")))}</td></tr></table>
+    <table><thead><tr><th>তারিখ</th><th>ইউজার</th><th>ধরন</th><th>মাধ্যম</th><th>পরিমাণ</th><th>TrxID/নম্বর</th><th>অবস্থা</th></tr></thead><tbody>${body}</tbody></table>
+    </body></html>`;
+  const f=document.createElement("iframe");
+  f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+  document.body.appendChild(f);
+  const d=f.contentWindow.document; d.open(); d.write(html); d.close();
+  setTimeout(()=>{ f.contentWindow.focus(); f.contentWindow.print(); setTimeout(()=>f.remove(),3000); },400);
+}
+function settingsPage(){
+  const s=S.settings, pay=s.payment||{}, f=s.features||{}, l=s.limits||{}, d=s.daily||{}, a=s.app||{};
+  const payRows=[["bkash","বিকাশ"],["nagad","নগদ"],["rocket","রকেট"],["afc","AFC"],["bank","ব্যাংক অ্যাকাউন্ট"]].map(([k,n])=>
+    `<label>${n} নম্বর</label><input value="${esc((pay[k]||{}).no||"")}" onchange="saveS({'payment.${k}.no':this.value.trim()})"><label>${n} QR ছবি (লিংক)</label><input value="${esc((pay[k]||{}).qr||"")}" placeholder="https://...jpg" onchange="saveS({'payment.${k}.qr':this.value.trim()})"><label>অথবা ফাইল থেকে QR বাছাই করুন</label><input type="file" accept="image/*" onchange="qrFile('${k}',this)">${(pay[k]||{}).qr?`<img src="${esc((pay[k]||{}).qr)}" alt="QR" style="width:110px;height:110px;object-fit:contain;margin-top:6px;border:1px solid #CFE5D6;border-radius:10px">`:""}`).join("");
+  const featRows=[["wallet","ওয়ালেট"],["transfer","ট্রান্সফার"],["recharge","রিচার্জ"],["bill","বিল পেমেন্ট"]].map(([k,n])=>
+    `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0"><span>${n}</span><button class="btn sm ${f[k]===false?'g':''}" onclick="saveS({'features.${k}':${f[k]===false}})">${f[k]===false?'বন্ধ':'চালু'}</button></div>`).join("");
+  const svc=(s.services||[]).map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #eee"><span>${esc(x.name)} · ${esc(x.cat)} · ${esc(x.phone||"")}</span><button class="btn sm red" onclick="rmSvc('${esc(x.id)}')">মুছুন</button></div>`).join("")||'<div class="muted">কোনো সেবা নেই</div>';
+  const off=(s.offers||[]).map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #eee"><span>${esc(x.name)} · ${esc(x.kind)} · ${taka(x.price)}</span><button class="btn sm red" onclick="rmOffer('${esc(x.id)}')">মুছুন</button></div>`).join("")||'<div class="muted">কোনো অফার নেই</div>';
+  const ads=(s.ads||[]).map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #eee"><span>${esc(x.text||"বিজ্ঞাপন")}</span><button class="btn sm red" onclick="rmAd('${esc(x.id)}')">মুছুন</button></div>`).join("")||'<div class="muted">কোনো বিজ্ঞাপন নেই</div>';
+  return `${homeCard()}${serviceChargeCard()}${themeCard()}<div class="grid2">
+    <div class="card"><b>পেমেন্ট নম্বর (অ্যাড মানি)</b>${payRows}</div>
+    <div class="card"><b>সেবা চালু / বন্ধ</b>${featRows}
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0"><span>রক্ষণাবেক্ষণ মোড</span><button class="btn sm ${s.maintenance?'red':'g'}" onclick="saveS({maintenance:${!s.maintenance}})">${s.maintenance?'চালু':'বন্ধ'}</button></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><b>সীমা (লিমিট)</b><label>দৈনিক সর্বোচ্চ (৳)</label><input id="lm-d" type="number" value="${l.daily||""}"><label>এক লেনদেনের সর্বোচ্চ (৳)</label><input id="lm-p" type="number" value="${l.perTx||""}"><button class="btn" onclick="saveLimits()">সেভ করুন</button></div>
+    <div class="card"><b>আজকের বিক্রি ও খরচ (এডিট)</b><label>বিক্রি (৳)</label><input id="dy-s" type="number" value="${d.sale||0}"><label>খরচ (৳)</label><input id="dy-e" type="number" value="${d.exp||0}"><button class="btn" onclick="saveDaily()">সেভ করুন</button></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><b>অ্যাপ আপডেট</b><label>নতুন সংস্করণ (যেমন 1.1.0)</label><input id="ap-v" value="${esc(a.version||"")}"><label>আপডেট লিংক</label><input id="ap-u" value="${esc(a.url||"")}" placeholder="https://..."><label>বার্তা</label><input id="ap-n" value="${esc(a.note||"")}">
+      <div style="display:flex;gap:8px;align-items:center;margin:6px 0"><span>বাধ্যতামূলক</span><button class="btn sm ${a.force?'':'g'}" onclick="toggleForce()">${a.force?'হ্যাঁ':'না'}</button></div>
+      <button class="btn" onclick="saveApp()">প্রকাশ করুন</button></div>
+    <div class="card"><b>বিজ্ঞাপন (হোমের ব্যানার)</b>${ads}<label>লেখা</label><input id="ad-t"><label>ক্লিক করলে যাবে (ঐচ্ছিক)</label><input id="ad-l" placeholder="https://..."><label>ছবির লিংক</label><input id="ad-i" placeholder="https://...jpg"><label>অথবা ছবি ফাইল থেকে</label><input type="file" accept="image/*" onchange="adFile(this)"><label>শর্ট ভিডিওর লিংক (mp4, ঐচ্ছিক)</label><input id="ad-v" placeholder="https://...mp4"><label>এনিমেশন</label><select id="ad-a"><option value="none">কোনো নয়</option><option value="fade">ফেড (ধীরে আসবে)</option><option value="slide">স্লাইড (ডান থেকে)</option><option value="zoom">জুম</option></select><button class="btn" onclick="addAd()">যোগ করুন</button></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><b>সেবা তালিকা (ইউজারের সেবাসমূহ)</b>${svc}<label>ধরন</label><select id="sv-c"><option value="doctor">ডাক্তার</option><option value="hospital">হাসপাতাল</option><option value="pharmacy">ফার্মেসি/ওষুধ</option><option value="ambulance">অ্যাম্বুলেন্স</option><option value="mistri">মিস্ত্রি/কারিগর</option><option value="labour">দিনমজুর</option><option value="krishi">কৃষি সেবা</option><option value="market">বাজার দর</option><option value="transport">পরিবহন</option><option value="courier">কুরিয়ার</option><option value="job">চাকরি ও নিয়োগ</option><option value="lost">হারানো-পাওয়া</option><option value="rent">বাড়ি ভাড়া</option><option value="edu">শিক্ষা ও আবেদন</option><option value="news">এলাকার খবর</option></select><label>নাম</label><input id="sv-n"><label>মোবাইল</label><input id="sv-p"><label>এলাকা</label><input id="sv-a"><button class="btn" onclick="addSvc()">যোগ করুন</button></div>
+    
+  </div>`;
+}
+function auditPage(){
+  return `<div class="card">${S.audit.length?S.audit.map(a=>`<div style="padding:8px 0;border-bottom:1px solid #eee"><b>${esc(a.act)}</b><div class="muted">${esc(a.who)} · ${esc(a.t)}</div></div>`).join(""):'<div class="muted">এই সেশনে কোনো কার্যক্রম নেই</div>'}</div>`;
+}
+const PAGE={kyc:kycPage,dash,users:usersPage,mfs:mfsPage,tx:txPage,notice:noticePage,rep:repPage,settings:settingsPage,audit:auditPage};
+const TITLE={kyc:"NID যাচাই",dash:"ড্যাশবোর্ড",users:"ইউজার ম্যানেজমেন্ট",mfs:"বিকাশ/নগদ রিকোয়েস্ট",tx:"সব লেনদেন",notice:"নোটিশ",rep:"রিপোর্ট ও হিসাব",settings:"সেটিংস ও কন্ট্রোল",audit:"অডিট লগ"};
+
+function kycPage(){
+  const list=(S.kyc||[]).slice().sort((a,b)=>(a.status==="pending"?0:1)-(b.status==="pending"?0:1));
+  const rows=list.map(k=>{
+    const u=userOf(k.uid);
+    const s=k.status==="approved"?["অনুমোদিত","p-ok"]:k.status==="rejected"?["বাতিল","p-no"]:k.status==="manual_review"?["ম্যানুয়াল রিভিউ","p-wait"]:["পেন্ডিং","p-wait"];
+    return `<tr><td><b>${esc(k.name||"—")}</b><div class="muted">${esc(u.name||"")} · ${esc(u.phone||"")}</div>${k.ai?`<div class="muted" style="margin-top:4px">এআই নিশ্চয়তা: ${bn(Math.round((k.ai.confidence||0)*100))}%${(k.ai.reasons&&k.ai.reasons.length)?" · "+esc(k.ai.reasons.join("; ")):""}</div>`:""}${k.aiError?`<div class="muted" style="color:#C62828">এআই ত্রুটি: ${esc(k.aiError)}</div>`:""}</td>
+      <td>${esc(k.nid||"")}</td><td>${esc(k.dob||"")}</td>
+      <td>${k.photo?`<a href="${esc(k.photo)}" target="_blank" rel="noopener"><img src="${esc(k.photo)}" alt="NID" style="width:90px;height:60px;object-fit:cover;border-radius:8px"></a>`:"—"}</td>
+      <td><span class="pill ${s[1]}">${s[0]}</span></td>
+      <td>${k.status==="approved"?"":`<button class="btn sm" onclick="decideKyc('${esc(k.uid)}',true)">অনুমোদন</button> `}${k.status==="rejected"?"":`<button class="btn sm red" onclick="decideKyc('${esc(k.uid)}',false)">বাতিল</button>`}</td></tr>`;
+  }).join("");
+  return `<div class="card" style="background:#FFF8E6;color:#8A5A00">⚠️ NID-এর ছবি ও নাম মিলিয়ে দেখুন। এখন যাচাই ম্যানুয়াল। সরকারি NID যাচাই সেবার চুক্তি হলে স্বয়ংক্রিয় করা যাবে।</div>
+    <div class="card"><div style="overflow:auto"><table><thead><tr><th>নাম</th><th>NID</th><th>জন্মতারিখ</th><th>ছবি</th><th>অবস্থা</th><th>কাজ</th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="muted" style="text-align:center;padding:16px">কোনো আবেদন নেই</td></tr>'}</tbody></table></div></div>`;
+}
+async function decideKyc(uid,ok){
+  try{
+    await DBX.doc("kyc/"+uid).update({status:ok?"approved":"rejected",expiresAt:ok?Date.now()+31536000000:null,reviewedAt:new Date().toISOString(),reviewedBy:S.user.email});
+    log((ok?"NID অনুমোদন ":"NID বাতিল ")+(userOf(uid).name||uid));
+    toast(ok?"অনুমোদন হয়েছে":"বাতিল হয়েছে");
+  }catch(e){ alert("কাজটি হয়নি"); }
+}
+
+async function toggleTier(uid){
+  const u=userOf(uid);
+  try{ await DBX.doc("users/"+uid).update({tier:u.tier==="gold"?"standard":"gold"}); log("ব্যাজ বদল: "+(u.name||uid)); toast("ব্যাজ বদলানো হয়েছে"); }
+  catch(e){ alert("কাজটি হয়নি"); }
+}
+
+async function commitDeletes(docs){
+  for(let i=0;i<docs.length;i+=400){ const b=DBX.batch(); docs.slice(i,i+400).forEach(d=>b.delete(d.ref)); await b.commit(); }
+}
+async function deleteUserAll(uid){
+  if(!confirm("এই ইউজারের সব ডাটা ও লগইন মুছে যাবে। নিশ্চিত?")) return;
+  try{
+    await FN.httpsCallable("adminDeleteUser")({uid});
+    await DBX.doc("users/"+uid).delete().catch(()=>{});
+    await DBX.doc("wallets/"+uid).delete().catch(()=>{});
+    await DBX.doc("kyc/"+uid).delete().catch(()=>{});
+    for(const c of ["biz","ledger","biz_notes","wallet_tx"]){
+      const q=await DBX.collection(c).where("uid","==",uid).get();
+      await commitDeletes(q.docs);
+    }
+    log("ডাটা মোছা: "+uid);
+    S.modal=null; toast("ইউজারের ডাটা মুছে গেছে"); render();
+  }catch(e){ alert("মোছা যায়নি: "+(e.message||e)); }
+}
+
+const HOME_KEYS={biz:"ব্যবসা",urgent:"জরুরি সেবা",ads:"বিজ্ঞাপন ব্যানার",today:"আজ অ্যাড মানি লাইন",recent:"সাম্প্রতিক লেনদেন"};
+function homeCfg(){
+  const h=S.settings.home||{};
+  const order=(h.order&&h.order.length===5)?h.order:Object.keys(HOME_KEYS);
+  return {order,hidden:h.hidden||[]};
+}
+function homeCard(){
+  const c=homeCfg();
+  const rows=c.order.map((k,i)=>`<div class="row"><div><b>${HOME_KEYS[k]}</b> ${c.hidden.includes(k)?'<span class="pill p-no">লুকানো</span>':'<span class="pill p-ok">দেখানো</span>'}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm g" onclick="moveHome(${i},-1)">▲</button><button class="btn sm g" onclick="moveHome(${i},1)">▼</button><button class="btn sm ${c.hidden.includes(k)?'':'red'}" onclick="toggleHome('${k}')">${c.hidden.includes(k)?'দেখান':'লুকান'}</button></div></div>`).join("");
+  return `<div class="card"><b>ইউজার অ্যাপের হোম পেজ সাজানো</b><div class="muted" style="margin:4px 0 8px">উপর থেকে নিচে এই ক্রমে দেখাবে। লুকানো অংশ ইউজারের কাছে আসবে না।</div>${rows}</div>`;
+}
+function moveHome(i,dir){
+  const c=homeCfg(); const j=i+dir;
+  if(j<0||j>=c.order.length) return;
+  [c.order[i],c.order[j]]=[c.order[j],c.order[i]];
+  saveS({home:{order:c.order,hidden:c.hidden}});
+}
+function toggleHome(k){
+  const c=homeCfg();
+  const hidden=c.hidden.includes(k)?c.hidden.filter(x=>x!==k):c.hidden.concat([k]);
+  saveS({home:{order:c.order,hidden}});
+}
+function filteredTx(){
+  const q=(S.q||"").trim();
+  return S.tx.filter(x=>!q||[userOf(x.uid).name,x.trxId,x.to,x.note].join(" ").includes(q)).sort((a,b)=>a.id<b.id?1:-1);
+}
+function txCsv(){
+  const list=filteredTx();
+  const rows=[["আইডি","তারিখ","ইউজার","ফোন","ধরন","মাধ্যম","পরিমাণ","TrxID/নম্বর","অবস্থা","নোট"]].concat(list.map(x=>{
+    const u=userOf(x.uid);
+    return [x.id,x.date||"",u.name||"",u.phone||"",TXT[x.type]||x.type,methodOf(x),x.amount,x.trxId||x.to||"",(ST[x.status]||ST.done)[0],x.note||""];
+  }));
+  const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  link.download="lenden-"+today(0)+".csv";
+  link.click();
+}
+async function delFiltered(){
+  const list=filteredTx();
+  if(!list.length) return alert("মোছার মতো কিছু নেই");
+  if(!confirm(bn(list.length)+"টি লেনদেন স্থায়ীভাবে মুছে যাবে। ব্যালেন্স বদলাবে না। নিশ্চিত?")) return;
+  try{
+    await commitDeletes(list.map(x=>({ref:DBX.doc("wallet_tx/"+x.id)})));
+    log("লেনদেন মোছা: "+bn(list.length)+"টি"); toast("মুছে গেছে");
+  }catch(e){ alert("মোছা যায়নি: "+(e.message||e)); }
+}
+function openEdit(uid){ S.modal={t:"edit",uid}; render(); }
+function editModal(){
+  const uid=S.modal.uid, u=userOf(uid);
+  return wrapModal(`<h3>এডিট: ${esc(u.name||"")}</h3>
+    <label>নাম</label><input id="ed-n" value="${esc(u.name||"")}">
+    <label>মোবাইল (লগইন নম্বরও বদলাবে)</label><input id="ed-p" value="${esc(u.phone||"")}" inputmode="numeric">
+    <label>ব্যাজ</label><select id="ed-t"><option value="standard" ${u.tier!=="gold"?"selected":""}>স্ট্যান্ডার্ড</option><option value="gold" ${u.tier==="gold"?"selected":""}>গোল্ড</option></select>
+    <label>নতুন PIN (৪ সংখ্যা, না দিলে বদলাবে না)</label><input id="ed-pin" type="password" inputmode="numeric" maxlength="4">
+    <div class="muted" style="margin-top:6px">আগের PIN দেখা যায় না। ইউজার ভুলে গেলে এখানে নতুন PIN দিন।</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn g" onclick="openUser('${esc(uid)}')">ফিরে যান</button><button class="btn" onclick="saveEdit('${esc(uid)}')">সেভ করুন</button></div>`);
+}
+async function saveEdit(uid){
+  const name=document.getElementById("ed-n").value.trim();
+  const phone=document.getElementById("ed-p").value.trim();
+  const tier=document.getElementById("ed-t").value;
+  const pin=document.getElementById("ed-pin").value.trim();
+  if(phone&&!/^01[3-9]\d{8}$/.test(phone)) return alert("সঠিক মোবাইল নম্বর লিখুন");
+  if(pin&&!/^\d{4}$/.test(pin)) return alert("PIN ৪ সংখ্যার হতে হবে");
+  try{
+    await FN.httpsCallable("adminUpdateUser")({uid,name,phone,tier,pin});
+    log("এডিট: "+(name||uid)); toast("সেভ হয়েছে"); S.modal=null; render();
+  }catch(e){ alert("সেভ হয়নি: "+(e.message||e)); }
+}
+
+let AD_IMG="";
+async function adFile(input){
+  const f=input.files&&input.files[0]; if(!f) return;
+  const url=URL.createObjectURL(f); const img=new Image();
+  img.onload=()=>{
+    const sc=Math.min(1,900/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");
+    c.width=Math.max(1,Math.round(img.width*sc)); c.height=Math.max(1,Math.round(img.height*sc));
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url); AD_IMG=c.toDataURL("image/jpeg",0.85); toast("ছবি প্রস্তুত");
+  };
+  img.onerror=()=>{ URL.revokeObjectURL(url); alert("ছবি পড়া যায়নি"); };
+  img.src=url;
+}
+const SC_TYPES=[["send","ওয়ালেট ট্রান্সফার"],["tally","টালি ট্রান্সফার"],["withdraw","ব্যাংক / ক্যাশ আউট"],["recharge","মোবাইল রিচার্জ"],["bill","বিল পেমেন্ট"]];
+function serviceChargeCard(){
+  const c=S.settings.serviceCharge||{};
+  const rows=SC_TYPES.map(([k,l])=>{const v=c[k]||{mode:"percent",value:0}; return `<div class="row"><div><b>${l}</b></div><div style="display:flex;gap:6px;align-items:center"><select id="sc-${k}-m" style="width:70px;margin:0"><option value="percent" ${v.mode==="percent"?"selected":""}>%</option><option value="fixed" ${v.mode==="fixed"?"selected":""}>৳</option></select><input id="sc-${k}-v" type="number" step="0.01" value="${esc(v.value||0)}" style="width:110px;margin:0"></div></div>`;}).join("");
+  return `<div class="card"><b>সার্ভিস চার্জ</b><div class="muted" style="margin:4px 0 8px">ইউজার অ্যাপের "সার্ভিস চার্জ" পাতায় দেখাবে।</div>${rows}<button class="btn" style="margin-top:10px" onclick="saveCharges()">সার্ভিস চার্জ সেভ করুন</button></div>`;
+}
+function saveCharges(){
+  const o={};
+  SC_TYPES.forEach(([k])=>{ o[k]={mode:document.getElementById("sc-"+k+"-m").value, value:Math.max(0,parseFloat(document.getElementById("sc-"+k+"-v").value)||0)}; });
+  saveS({serviceCharge:o});
+}
+function themeCard(){
+  const t=S.settings.theme||{};
+  return `<div class="card"><b>ইউজার অ্যাপের থিম</b><div class="muted" style="margin:4px 0 8px">প্রধান রং, অ্যাকসেন্ট ও ব্যাকগ্রাউন্ড বদলান। সেভ করলে ইউজার অ্যাপে সঙ্গে সঙ্গে বদলাবে।</div>
+    <label>প্রধান রং</label><input id="th-p" type="color" value="${esc(t.primary||"#0B5D2E")}" style="height:46px">
+    <label>অ্যাকসেন্ট রং</label><input id="th-a" type="color" value="${esc(t.accent||"#D4AF37")}" style="height:46px">
+    <label>ব্যাকগ্রাউন্ড রং</label><input id="th-b" type="color" value="${esc(t.bg||"#EEF8F2")}" style="height:46px">
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" onclick="saveTheme()">থিম সেভ করুন</button><button class="btn g" onclick="saveS({theme:null})">ডিফল্টে ফিরুন</button></div></div>`;
+}
+function saveTheme(){ saveS({theme:{primary:document.getElementById("th-p").value,accent:document.getElementById("th-a").value,bg:document.getElementById("th-b").value}}); }
+
+/* ---------- modal & layout ---------- */
+function wrapModal(inner,wide){ return `<div class="modal" onclick="if(event.target===this)closeM()"><div class="sheet" style="${wide?'max-width:760px':''}">${inner}</div></div>`; }
+function modal(){
+  if(!S.modal) return "";
+  if(S.modal.t==="edit") return editModal();
+  if(S.modal.t==="decide"){
+    const x=S.tx.find(v=>v.id===S.modal.id)||{}; const ok=S.modal.ok;
+    return wrapModal(`<h3>${ok?"অনুমোদন":"বাতিল"}</h3>
+      <div class="muted">${esc(userOf(x.uid).name||"")} · ${taka(x.amount)} · ${esc(x.trxId||x.to||"")}</div>
+      <label>নোট</label><textarea rows="2" oninput="S.md.note=this.value">${esc(S.md.note||"")}</textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn g" onclick="closeM()">ফিরে যান</button><button class="btn ${ok?'':'red'}" onclick="decide('${S.modal.id}',${ok},S.md.note)">নিশ্চিত</button></div>`);
+  }
+  if(S.modal.t==="user"){
+    const uid=S.modal.uid, u=userOf(uid);
+    const k=(S.kyc||[]).find(x=>x.id===uid);
+    const biz=(S.biz||[]).filter(b=>b.uid===uid);
+    const led=(S.ledger||[]).filter(l=>l.uid===uid);
+    const notes=(S.notes||[]).filter(n=>n.uid===uid);
+    const txs=S.tx.filter(x=>x.uid===uid||x.toUid===uid).sort((a,b)=>a.id<b.id?1:-1);
+    const kstMap={approved:"অনুমোদিত",rejected:"বাতিল",pending:"পেন্ডিং",manual_review:"ম্যানুয়াল রিভিউ"};
+    const kycBox=k?`<div class="card" style="margin:8px 0"><b>NID যাচাই</b> <span class="pill p-wait">${esc(kstMap[k.status]||k.status)}</span>
+        <div class="row"><span class="muted">নাম</span><b>${esc(k.name||"")}</b></div>
+        <div class="row"><span class="muted">NID</span><b>${esc(k.nid||"")}</b></div>
+        <div class="row"><span class="muted">জন্মতারিখ</span><b>${esc(k.dob||"")}</b></div>
+        ${k.photo?`<a href="${esc(k.photo)}" target="_blank" rel="noopener"><img src="${esc(k.photo)}" alt="NID" style="width:100%;max-height:200px;object-fit:contain;border-radius:10px;margin-top:6px;background:#fff"></a>`:""}
+        ${k.ai?`<div class="muted" style="margin-top:6px">এআই নিশ্চয়তা: ${bn(Math.round((k.ai.confidence||0)*100))}%${(k.ai.reasons&&k.ai.reasons.length)?" · "+esc(k.ai.reasons.join("; ")):""}</div>`:""}
+        ${k.aiError?`<div class="muted" style="color:#C62828">এআই ত্রুটি: ${esc(k.aiError)}</div>`:""}
+        ${k.consentAt?`<div class="muted">সম্মতি: ${esc(String(k.consentAt).slice(0,10))}</div>`:""}
+      </div>`:`<div class="muted" style="margin:8px 0">NID জমা দেয়নি</div>`;
+    return wrapModal(`<h3>${esc(u.name||"")}</h3>
+      <div class="muted">${esc(u.phone||"")} · যোগ দেওয়া: ${esc(String(u.createdAt||"").slice(0,10))}</div>
+      <div style="margin:8px 0"><span class="pill ${u.blocked?'p-no':'p-ok'}">${u.blocked?'ব্লক':'সক্রিয়'}</span> <span class="pill p-wait">${u.tier==='gold'?'গোল্ড':'স্ট্যান্ডার্ড'}</span></div>
+      ${kycBox}
+      <div class="muted">ব্যবসা: ${bn(biz.length)}টি (${esc(biz.map(b=>b.name).join(", ")||"—")}) · বাকি হিসাব: ${bn(led.length)}টি · নোট: ${bn(notes.length)}টি</div>
+      <div style="font-size:24px;font-weight:800;margin:10px 0">ওয়ালেট: ${taka(S.wallets[uid]||0)}</div>
+      <label>পরিমাণ (৳)</label><input type="number" value="${esc(S.md.amt||"")}" oninput="S.md.amt=this.value">
+      <label>কারণ</label><input value="${esc(S.md.note||"")}" oninput="S.md.note=this.value">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn" onclick="adjust('${uid}','add')">যোগ করুন</button><button class="btn red" onclick="adjust('${uid}','deduct')">কাটুন</button></div>
+      <h4 style="margin:14px 0 6px">লেনদেন</h4>${txTable(txs.slice(0,30),false)}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;justify-content:space-between">
+        <button class="btn ${u.blocked?'':'red'}" onclick="toggleBlock('${uid}')">${u.blocked?'আনব্লক করুন':'ব্লক করুন'}</button>
+        <button class="btn red" onclick="deleteUserAll('${uid}')">ডাটা মুছুন</button>
+        <button class="btn g" onclick="openEdit('${uid}')">এডিট / PIN</button>
+        <button class="btn g" onclick="closeM()">বন্ধ করুন</button>
+      </div>`,true);
+  }
+  return "";
+}
+function loginView(){
+  return `<div class="login"><div class="box">
+    <div style="text-align:center"><img src="icons/icon-192.png" alt="" style="width:90px;height:90px;border-radius:50%;background:#fff"><h2 style="margin:8px 0 2px;color:#0B5D2E">এডমিন লগইন</h2><div class="muted">আমার গ্রাম Super App</div></div>
+    <label>ইমেইল</label><input value="${esc(S.loginEmail)}" oninput="S.loginEmail=this.value">
+    <label>পাসওয়ার্ড</label><input type="password" value="${esc(S.loginPass)}" oninput="S.loginPass=this.value" onkeydown="if(event.key==='Enter')login()">
+    <div style="color:#C62828;min-height:20px;margin:8px 0">${esc(S.err)}</div>
+    <button class="btn" style="width:100%" onclick="login()">লগইন</button>
+  </div></div>`;
+}
+function shell(){
+  const pc=pending().length;
+  const kycN=(S.kyc||[]).filter(k=>k.status==="pending"||k.status==="manual_review").length;
+  const items=[["dash","📊","ড্যাশবোর্ড"],["users","👥","ইউজার ম্যানেজমেন্ট"],["kyc","🪪","NID যাচাই",kycN],["mfs","📲","বিকাশ/নগদ/রকেট",pc],["tx","🧾","সব লেনদেন"],["notice","📢","নোটিশ"],["rep","📈","রিপোর্ট ও হিসাব"],["settings","⚙️","সেটিংস ও কন্ট্রোল"],["audit","📜","অডিট লগ"]];
+  const nav=items.map(([k,i,l,c])=>`<button class="${S.page===k?'on':''}" onclick="go('${k}')"><span class="ni">${i}</span><span>${l}</span>${c?`<span class="badge">${bn(c)}</span>`:""}</button>`).join("");
+  return `<div class="ashell">
+    <aside class="aside">
+      <div class="abrand"><img src="icons/icon-192.png" alt=""><div><div class="abn">সোনালি হিসাব</div><div class="absub">Super App Admin</div></div></div>
+      <nav class="anav">${nav}</nav>
+      <button class="alogout" onclick="AUTH.signOut()">⎋ লগ আউট</button>
+    </aside>
+    <div class="amainwrap">
+      <header class="atop"><div class="atitle">${TITLE[S.page]||""}</div>
+        <div class="atopr"><span class="abell">🔔${pc?`<i>${bn(pc)}</i>`:""}</span><div class="auser"><b>${esc((S.user.email||"").split("@")[0])}</b><span>সুপার এডমিন</span></div></div></header>
+      <main class="amain">${(PAGE[S.page]||dash)()}</main>
+    </div>
+    ${modal()}
+  </div>`;
+}
+function render(){
+  document.getElementById("app").innerHTML = S.user ? shell() : loginView();
+}
+
+/* ---------- start ---------- */
+render();
+AUTH.onAuthStateChanged(async u=>{
+  stop();
+  if(!u){ S.user=null; render(); return; }
+  let ok=false;
+  try{ const d=await DBX.doc("admins/"+u.email).get(); ok=d.exists; }catch(e){ ok=false; }
+  if(!ok){ S.err="এই অ্যাকাউন্টে এডমিন অনুমতি নেই"; await AUTH.signOut(); render(); return; }
+  S.user=u; S.err=""; S.loginPass="";
+  start(); render();
+});
+</script>
+</body>
+</html>
