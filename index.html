@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B5D2E">
 <title>সোনালি হিসাব</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -14,8 +17,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <style>
+@font-face{font-family:"LiSabbir";src:url("fonts/LiSabbirSorolota-Unicode.ttf") format("truetype");font-display:swap}
+
 *{box-sizing:border-box}
-body{margin:0;font-family:"Noto Sans Bengali","Kalpurush",system-ui,sans-serif;background:linear-gradient(180deg,#EAF6EE 0%,#F7FBF8 55%,#FFFFFF 100%);color:#12261A;min-height:100vh;padding-bottom:96px}
+body{margin:0;font-family:"LiSabbir","Noto Sans Bengali","Kalpurush",system-ui,sans-serif;background:linear-gradient(180deg,#EAF6EE 0%,#F7FBF8 55%,#FFFFFF 100%);color:#12261A;min-height:100vh;padding-bottom:96px}
 .wrap{max-width:980px;margin:0 auto;padding:16px}
 .top{background:linear-gradient(135deg,#1E8E3E,#0B5D2E);color:#fff;border-radius:24px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 12px 30px rgba(11,93,46,.25)}
 .bell{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:20px}
@@ -86,7 +91,7 @@ body.blue h2{color:#2F4FD8}
 body.blue .btn{background:linear-gradient(135deg,#5B7CFF,#2F4FD8);box-shadow:0 8px 18px rgba(47,79,216,.3)}
 
 /* ===== Step 1: premium green & white design (all user pages) ===== */
-body,body.blue{background:linear-gradient(180deg,#EEF8F2 0%,#F6FBF8 55%,#FFFFFF 100%) !important;font-family:"Noto Sans Bengali","Kalpurush","Nirmala UI",system-ui,sans-serif;color:#0F2A1C}
+body,body.blue{background:linear-gradient(180deg,#EEF8F2 0%,#F6FBF8 55%,#FFFFFF 100%) !important;font-family:"LiSabbir","Hind Siliguri","Noto Sans Bengali","Kalpurush","Nirmala UI",system-ui,sans-serif;color:#0F2A1C}
 .wrap{max-width:1000px}
 .top,body.blue .top{background:linear-gradient(135deg,#0E7A3E 0%,#0B5D2E 60%,#064E2A 100%) !important;border-radius:28px;box-shadow:0 16px 36px rgba(6,78,42,.28);position:relative;overflow:hidden}
 .top::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.07)}
@@ -114,6 +119,83 @@ input:focus,select:focus{border-color:#12863F !important;box-shadow:0 0 0 4px rg
 .avatar{background:linear-gradient(135deg,#0E7A3E,#0B5D2E) !important;color:#fff !important;box-shadow:0 8px 18px rgba(11,93,46,.25)}
 .toast{background:#0B3D20 !important;border-radius:18px !important}
 @media(min-width:760px){.grid{gap:22px}.wrap{padding:22px 24px 46px}}
+
+/* ===== Wallet page (reference layout, our own design) ===== */
+.wtitle{font-size:28px;font-weight:800;color:#0B5D2E}
+.wtop{margin:6px 2px 14px}
+.wbal{position:relative;overflow:hidden;background:linear-gradient(135deg,#0E7A3E,#0B5D2E 60%,#064E2A);color:#fff;border-radius:28px;padding:22px;box-shadow:0 18px 40px rgba(6,78,42,.3)}
+.wbal-row{display:flex;justify-content:space-between;align-items:flex-start}
+.wlab{font-size:14px;opacity:.9}
+.wamt{font-size:36px;font-weight:800;margin-top:4px;letter-spacing:.5px}
+.weye{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.wsafe{display:inline-block;margin-top:14px;background:rgba(255,255,255,.14);border-radius:99px;padding:6px 14px;font-size:13px;font-weight:600}
+.wcoin{position:absolute;right:-6px;bottom:-16px;font-size:110px;font-weight:800;color:rgba(255,255,255,.08)}
+.wq-row{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center}
+.wq{text-decoration:none;color:#0F2A1C;font-size:12.5px;font-weight:700;padding:6px 2px;line-height:1.35}
+.wq-ico{width:58px;height:58px;margin:0 auto 8px;border-radius:50%;background:linear-gradient(135deg,#E8F7EE,#CFEEDC);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px #BFE6CF}
+.wq-ico svg{width:26px;height:26px;fill:none;stroke:#0B5D2E;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wprov-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.wprov{background:#fff;border:1px solid #DDF0E4;border-radius:22px;padding:14px 6px;text-align:center;text-decoration:none;color:#0F2A1C;font-weight:700;font-size:13px;box-shadow:0 10px 26px rgba(11,93,46,.08)}
+.wprov .pbadge{width:52px;height:52px;margin:0 auto 8px;font-size:15px}
+.wsafe-banner{margin-top:16px;background:linear-gradient(90deg,#E4F6EB,#F2FBF6);border:1px solid #CFEBDB;border-radius:24px;padding:16px 18px}
+.wsafe-banner b{color:#0B5D2E}
+@media(max-width:520px){.wprov-row{grid-template-columns:repeat(3,1fr)}.wamt{font-size:30px}.wq-ico{width:52px;height:52px}}
+
+/* ===== QR page (reference layout, our own design) ===== */
+.qwrap{padding-top:18px}
+.qseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#FFFFFF;border:1px solid #DDF0E4;border-radius:999px;padding:6px;box-shadow:0 10px 26px rgba(11,93,46,.08)}
+.qseg a{text-align:center;text-decoration:none;color:#0B5D2E;font-weight:700;padding:12px 8px;border-radius:999px;font-size:16px}
+.qseg a.on{background:linear-gradient(135deg,#12863F,#0B5D2E);color:#fff;box-shadow:0 10px 22px rgba(11,93,46,.28)}
+.qlim{display:flex;align-items:center;gap:12px;background:#FFFFFF;border:1px solid #DDF0E4;border-radius:24px;padding:12px 16px;margin-top:14px;box-shadow:0 10px 26px rgba(11,93,46,.07)}
+.qlim-ico{width:44px;height:44px;border-radius:50%;background:#E8F7EE;display:flex;align-items:center;justify-content:center;flex:none}
+.qlim-ico svg{width:22px;height:22px;fill:none;stroke:#0B5D2E;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.qlim-txt{flex:1;color:#0B5D2E;font-weight:600;font-size:14px}
+.qlim-val{font-weight:800;color:#0F2A1C;font-size:15px;text-align:right}
+.qlim-val em{font-style:normal;color:#B45309}
+.qcard{background:#FFFFFF;border:1px solid #DDF0E4;border-radius:30px;padding:22px 18px 20px;margin-top:14px;text-align:center;box-shadow:0 18px 40px rgba(11,93,46,.10)}
+.qhint{color:#0B5D2E;font-size:15px;font-weight:600;margin-bottom:14px}
+.qframe{position:relative;display:inline-block;padding:18px;border-radius:24px;background:#FFFFFF}
+.qframe::before,.qframe::after{content:"";position:absolute;width:44px;height:44px;border:4px solid #D4AF37;pointer-events:none}
+.qframe::before{top:0;left:0;border-right:none;border-bottom:none;border-radius:14px 0 0 0}
+.qframe::after{bottom:0;right:0;border-left:none;border-top:none;border-radius:0 0 14px 0}
+.qframe #qrbox{display:flex;align-items:center;justify-content:center}
+.qframe #qrbox img,.qframe #qrbox canvas{display:block;width:210px !important;height:210px !important}
+.qcam{padding:0;overflow:hidden;width:100%;max-width:360px}
+.qcam video{display:block;width:100%;max-height:340px;background:#000;border-radius:24px}
+.qnum{font-size:26px;font-weight:800;color:#0B5D2E;letter-spacing:1px;margin:14px 0 16px}
+.qbtn{display:block;width:100%;border:none;border-radius:20px;padding:16px;font-size:17px;font-weight:700;font-family:inherit;color:#fff;background:linear-gradient(135deg,#12863F,#0B5D2E);box-shadow:0 14px 28px rgba(11,93,46,.3);cursor:pointer;margin-top:10px}
+.qbtn2{background:#FFFFFF;color:#0B5D2E;border:1.5px solid #0B5D2E;box-shadow:none}
+.qnote{display:inline-block;margin-top:16px;background:#E8F7EE;color:#0B5D2E;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:600}
+
+/* ===== Step 1: home and cashbox ===== */
+.hhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:8px 2px 14px}
+.hgreet{font-size:14px;color:#5E7A6A}
+.hname{font-size:22px;font-weight:800;color:#0B5D2E;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hbadge{font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:linear-gradient(90deg,#F5D27A,#D4AF37);color:#3B2A00}
+.hbadge.s{background:#E8F7EE;color:#0B5D2E}
+.hbtns{display:flex;gap:10px}
+.hbtn{position:relative;width:46px;height:46px;border-radius:50%;background:#FFFFFF;border:1px solid #DDF0E4;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:18px;box-shadow:0 8px 20px rgba(11,93,46,.08)}
+.hacc{display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(135deg,#0E7A3E,#0B5D2E 60%,#064E2A);color:#fff;border-radius:26px;padding:18px 20px;box-shadow:0 16px 36px rgba(6,78,42,.26);margin-bottom:14px}
+.hacc .muted{color:rgba(255,255,255,.8)}
+.hnum{font-size:22px;font-weight:800;letter-spacing:.5px;margin-top:4px}
+.hadd{text-decoration:none;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:10px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+.hq-row{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;padding:14px 6px !important}
+.hq{text-decoration:none;color:#0F2A1C;font-size:12px;font-weight:700;line-height:1.35;padding:4px 2px}
+.hq-ico{width:54px;height:54px;margin:0 auto 8px;border-radius:50%;background:linear-gradient(135deg,#E8F7EE,#CFEEDC);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px #BFE6CF}
+.hq-ico svg{width:24px;height:24px;fill:none;stroke:#0B5D2E;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hsum{display:flex;justify-content:space-between;align-items:center;padding:16px 18px !important;margin-top:14px}
+.hsum b{font-size:20px;color:#0B5D2E}
+.hlink{text-decoration:none;color:#0B5D2E;font-weight:800}
+.devfoot{text-align:center;margin:22px 0 6px;color:#5E7A6A;font-size:13px}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.ccard{border-radius:24px;padding:18px;box-shadow:0 12px 28px rgba(11,93,46,.08);border:1px solid #DDF0E4;background:#FFFFFF}
+.ccard b{display:block;font-size:20px;margin-top:6px}
+.ccard.in b{color:#14672F}
+.ccard.out b{color:#B42318}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid #EAF5EE;text-decoration:none;color:#0F2A1C}
+.crow:last-child{border-bottom:none}
+.crow-v{color:#0B5D2E}
+@media(max-width:520px){.hq-row{grid-template-columns:repeat(3,1fr)}.hq-ico{width:50px;height:50px}}
 </style>
 </head>
 <body>
@@ -526,20 +608,26 @@ function homeView(){
   const order=(cfg.order&&cfg.order.length===5)?cfg.order:["biz","urgent","ads","today","recent"];
   const hidden=cfg.hidden||[];
   const parts={
-    biz:`<h2 style="margin-top:16px">ব্যবসা</h2><div class="grid">${biz}</div>`,
+    biz:`<h2>ব্যবসা</h2><div class="grid">${biz}</div>`,
     urgent:urgentBlock(),
     ads:adsBanner(),
-    today:`<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px"><span style="font-weight:600">আজ অ্যাড মানি পেলাম</span><b style="color:#1E8E3E;font-size:18px">${taka(sumBy(x=>x.type==="add"&&x.date===today(0)))}</b></div>`,
+    today:`<div class="hcard hsum"><div><div class="muted">আজ অ্যাড মানি পেলাম</div><b>${taka(sumBy(x=>x.type==="add"&&x.date===today(0)))}</b></div><a href="#/cash" class="hlink">ক্যাশবক্স ›</a></div>`,
     recent:`<h2>সাম্প্রতিক লেনদেন</h2><div class="card">${txList(U.tx.slice(0,6))}</div>`
   };
   const body=order.filter(k=>!hidden.includes(k)&&parts[k]).map(k=>parts[k]).join("");
+  const more='<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>';
+  const quick=[["wallet","টাকা পাঠান","#/s/wallet"],["add","টাকা যোগ করুন","#/s/add"],["recharge","মোবাইল রিচার্জ","#/s/recharge"],["bill","বিল পে","#/s/bill"],["more","আরও","#/menu"]]
+    .map(([k,l,h])=>`<a class="hq" href="${h}"><div class="hq-ico">${k==="more"?more:ICONS[k]}</div><div>${l}</div></a>`).join("");
   return `<div class="wrap">
-    <div class="card" style="margin-top:14px;text-align:center;padding:12px 14px"><div class="muted">আজকের তারিখ ও সময়</div><div id="hclock" style="font-weight:800;color:#0B5D2E">${nowDhaka()}</div></div>
-    <div class="top" style="margin-top:14px"><div><div style="font-size:13px;opacity:.9">স্বাগতম</div><div style="font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${esc(name)} <span style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;${gold?'background:linear-gradient(90deg,#F5D27A,#D4AF37);color:#3B2A00':'background:rgba(255,255,255,.2);color:#fff'}">${gold?'গোল্ড':'স্ট্যান্ডার্ড'}</span></div></div>
-      <div style="display:flex;gap:10px"><a href="#/inbox" class="bell">📥${unread?`<span class="dot">${bn(unread)}</span>`:""}</a><a class="bell" href="https://wa.me/8801404908632" target="_blank" rel="noopener">💬</a></div></div>
+    <div class="hhead">
+      <div><div class="hgreet">স্বাগতম</div><div class="hname">${esc(name)} ${gold?'<span class="hbadge">গোল্ড</span>':'<span class="hbadge s">স্ট্যান্ডার্ড</span>'}</div><div class="muted" id="hclock">${nowDhaka()}</div></div>
+      <div class="hbtns"><a href="#/inbox" class="hbtn">📥${unread?`<span class="dot">${bn(unread)}</span>`:""}</a><a class="hbtn" href="https://wa.me/8801404908632" target="_blank" rel="noopener">💬</a></div>
+    </div>
+    <div class="hacc"><div><div class="muted">একাউন্ট নম্বর</div><div class="hnum">${esc(phoneOf())}</div></div><a href="#/s/add" class="hadd">+ টাকা যোগ করুন</a></div>
     ${kycBanner()}
+    <div class="hq-row card">${quick}</div>
     ${body}
-    <div style="text-align:center;margin:22px 0 6px;color:#6B7A70;font-size:13px">ডেভেলপার: <b style="color:#0B5D2E">ফিরুজ আহমেদ</b></div>
+    <div class="devfoot">ডেভেলপার: <b>ফিরুজ আহমেদ</b><div style="font-size:11px;margin-top:4px;opacity:.8">ফন্ট: Li Sabbir Sorolota — lipighor.com</div></div>
   </div>`;
 }
 function cashView(){
@@ -547,13 +635,13 @@ function cashView(){
   const tOut=sumBy(x=>dirOf(x)==="out"&&x.date===today(0));
   const cat=(label,pred,key)=>{
     const n=U.tx.filter(x=>x.status==="approved"&&pred(x)).length;
-    return `<a href="#/s/${key}" class="row" style="text-decoration:none;color:inherit"><div><b>${label}</b><div class="muted">${bn(n)}টি লেনদেন</div></div><b>${taka(sumBy(pred))}</b></a>`;
+    return `<a href="#/s/${key}" class="crow"><div class="crow-l"><b>${label}</b><div class="muted">${bn(n)}টি লেনদেন</div></div><b class="crow-v">${taka(sumBy(pred))}</b></a>`;
   };
   return `<div class="wrap">
-    <div class="card"><b style="font-size:17px">আজকের হিসাব</b><div class="muted">আজ কত টাকা এলো ও কত গেল</div></div>
-    <div class="grid2">
-      <div class="card" style="text-align:center"><div class="muted">আজ পেলাম</div><b style="color:#1E8E3E;font-size:20px">${taka(tIn)}</b></div>
-      <div class="card" style="text-align:center"><div class="muted">আজ দিলাম</div><b style="color:#C62828;font-size:20px">${taka(tOut)}</b></div>
+    <div class="hhead"><div><div class="hname" style="font-size:24px">ক্যাশবক্স</div><div class="muted">আজকের হিসাব ও লেনদেন</div></div></div>
+    <div class="cgrid">
+      <div class="ccard in"><div class="muted">আজ পেলাম</div><b>${taka(tIn)}</b></div>
+      <div class="ccard out"><div class="muted">আজ দিলাম</div><b>${taka(tOut)}</b></div>
     </div>
     <h2>পেলাম</h2>
     <div class="card">
@@ -567,47 +655,77 @@ function cashView(){
       ${cat("ওয়ালেট / টালি ট্রান্সফার",x=>XFER.includes(x.type)&&dirOf(x)==="out","wallet")}
       ${cat("রিচার্জ ও বিল",x=>(x.type==="recharge"||x.type==="bill")&&dirOf(x)==="out","recharge")}
     </div>
-    <h2>সাম্প্রতিক লেনদেন</h2><div class="card">${txList(U.tx.slice(0,10))}</div>
+    <h2>সাম্প্রতিক লেনদেন</h2>
+    <div class="card">${txList(U.tx.slice(0,10))}</div>
   </div>`;
+}
+function shareQR(){
+  const t=phoneOf();
+  if(navigator.share){ navigator.share({title:"সোনালি হিসাব",text:"আমার নম্বর: "+t}).catch(()=>{}); }
+  else if(navigator.clipboard){ navigator.clipboard.writeText(t); toast("নম্বর কপি হয়েছে"); }
 }
 function qrView(scan){
   const todayIn=sumBy(x=>dirOf(x)==="in"&&x.date===today(0));
   const lim=(U.settings.limits&&U.settings.limits.daily)||0;
-  const tabs=`<div class="tabs"><a class="${!scan?'on':''}" href="#/qr">আমার QR</a><a class="${scan?'on':''}" href="#/qr/scan">QR স্ক্যান</a></div>`;
-  const limit=`<div class="card" style="display:flex;justify-content:space-between;align-items:center"><span class="muted">আজকের জমা / লিমিট</span><b>${taka(todayIn)} / ${lim?taka(lim):"সীমাহীন"}</b></div>`;
-  if(!scan) return `<div class="wrap">${tabs}${limit}
-    <div class="card" style="text-align:center"><div class="muted">অন্যজন এই QR স্ক্যান করে টাকা পাঠাতে পারবেন</div>
-      <div class="qr"><div id="qrbox"></div></div>
-      <div style="font-size:20px;font-weight:800;color:#0B5D2E">${esc(phoneOf())}</div>
-      <button class="btn" onclick="downloadQR()">QR ডাউনলোড করুন</button>
-    </div></div>`;
-  return `<div class="wrap">${tabs}
-    <div class="card" style="text-align:center"><video id="cam" playsinline muted style="width:100%;max-height:340px;border-radius:16px;background:#000"></video>
-      <div id="scanmsg" class="muted" style="margin-top:8px">ক্যামেরায় QR ধরুন</div></div>
-    <div class="card"><label>অথবা নম্বর লিখুন</label><input id="sp" inputmode="numeric" placeholder="01XXXXXXXXX"><button class="btn" onclick="useScanPhone()">ওয়ালেট ট্রান্সফার</button></div>
-  </div>`;
+  const seg=`<div class="qseg">
+      <a class="${!scan?'on':''}" href="#/qr">আমার QR</a>
+      <a class="${scan?'on':''}" href="#/qr/scan">QR স্ক্যান</a></div>`;
+  const limit=`<div class="qlim">
+      <div class="qlim-ico"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h2.5"/></svg></div>
+      <div class="qlim-txt">আজকের জমা / লিমিট</div>
+      <div class="qlim-val"><span>${taka(todayIn)}</span> / <em>${lim?taka(lim):"সীমাহীন"}</em></div></div>`;
+  if(!scan) return `<div class="wrap qwrap">
+      ${seg}${limit}
+      <div class="qcard">
+        <div class="qhint">অন্যজন এই QR স্ক্যান করে টাকা পাঠাতে পারবেন</div>
+        <div class="qframe"><div id="qrbox"></div></div>
+        <div class="qnum">${esc(phoneOf())}</div>
+        <button class="qbtn" onclick="downloadQR()">⬇ QR ডাউনলোড করুন</button>
+        <button class="qbtn qbtn2" onclick="shareQR()">শেয়ার করুন</button>
+        <div class="qnote">🛡️ QR স্ক্যান করে সহজে পেমেন্ট গ্রহণ করুন</div>
+      </div></div>`;
+  return `<div class="wrap qwrap">
+      ${seg}${limit}
+      <div class="qcard">
+        <div class="qframe qcam"><video id="cam" playsinline muted></video></div>
+        <div id="scanmsg" class="muted" style="text-align:center;margin-top:10px">ক্যামেরায় QR ধরুন</div>
+        <label>অথবা নম্বর লিখুন</label>
+        <input id="sp" inputmode="numeric" placeholder="01XXXXXXXXX">
+        <button class="qbtn" onclick="useScanPhone()">ওয়ালেট ট্রান্সফার</button>
+      </div></div>`;
 }
 function wrow(href,icon,label,sub){
   return `<a class="row" href="${href}" style="text-decoration:none;color:inherit;align-items:center"><div style="display:flex;align-items:center;gap:14px"><div class="ico" style="margin:0;width:48px;height:48px">${icon}</div><div><b>${label}</b>${sub?`<div class="muted">${sub}</div>`:""}</div></div><span style="font-size:22px;color:#1E8E3E">›</span></a>`;
 }
+function toggleBal(){ U.hideBal=!U.hideBal; render(); }
 function walletView(){
-  const PROV=[["বিকাশ","বি"],["নগদ","ন"],["রকেট","র"],["AFC","A"],["ব্যাংক","ব্যা"]];
-  const prov=PROV.map(([l,i])=>wrow(`#/s/add/${encodeURIComponent(l)}`,pb(l,i),l,"এই মাধ্যম থেকে অ্যাড মানি")).join("");
-  const others=[["wallet","ওয়ালেট ট্রান্সফার"],["bank","ব্যাংক ট্রান্সফার"],["recharge","মোবাইল রিচার্জ"],["tally","টালি ট্রান্সফার"],["collect","কালেকশন (টাকা সংগ্রহ)"],["bill","বিল পেমেন্ট"]]
-    .map(([k,l])=>wrow(`#/s/${k}`,ICONS[k],l)).join("");
+  const hide=!!U.hideBal;
+  const eye=hide
+    ? '<svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0112 6c5 0 8.5 4.5 9.5 6-.4.7-1.2 1.8-2.4 2.9M6.6 6.6C4.2 8.2 2.8 10.3 2.5 12c1 1.5 4.5 6 9.5 6 1.6 0 3-.4 4.2-1"/></svg>'
+    : '<svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const amount=hide?"৳ ••••••":taka(U.bal);
+  const quick=[["add","অ্যাড মানি","#/s/add"],["wallet","ট্রান্সফার","#/s/wallet"],["qr","QR কোড","#/qr"],["hist","লেনদেন ইতিহাস","#/m/tx"]]
+    .map(([k,l,h])=>`<a class="wq" href="${h}"><div class="wq-ico">${k==="hist"?'<svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>':ICONS[k]||ICONS.add}</div><div>${l}</div></a>`).join("");
+  const provs=[["বিকাশ","বি"],["নগদ","ন"],["রকেট","র"],["AFC","A"],["ব্যাংক","ব্যা"]]
+    .map(([l,i])=>`<a class="wprov" href="#/s/add/${encodeURIComponent(l)}">${pb(l,i)}<div>${l}</div><div class="muted" style="font-size:11px">অ্যাড মানি</div></a>`).join("");
+  const svcs=[["recharge","মোবাইল রিচার্জ"],["bill","বিল পেমেন্ট"],["collect","কালেকশন"],["tally","টালি ট্রান্সফার"]]
+    .map(([k,l])=>`<a class="wq" href="#/s/${k}"><div class="wq-ico">${ICONS[k]}</div><div>${l}</div></a>`).join("");
   return `<div class="wrap">
-    <div style="background:linear-gradient(135deg,#1E8E3E,#0B5D2E);color:#fff;border-radius:24px;padding:20px 22px;margin-top:14px;box-shadow:0 12px 30px rgba(11,93,46,.25);border:2px solid #D4AF37">
-      <div style="font-size:14px;opacity:.9">ওয়ালেট ব্যালেন্স</div>
-      <div style="font-size:34px;font-weight:800;margin-top:4px">${taka(U.bal)}</div>
-      <div style="display:flex;gap:10px;margin-top:14px">
-        <a href="#/s/add" style="flex:1;text-align:center;text-decoration:none;color:#fff;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:9px;font-weight:700">+ অ্যাড মানি</a>
-        <a href="#/s/wallet" style="flex:1;text-align:center;text-decoration:none;color:#fff;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:9px;font-weight:700">ট্রান্সফার</a>
-      </div>
+    <div class="wtop"><div><div class="wtitle">ওয়ালেট</div><div class="muted">সব লেনদেন, এক জায়গায়</div></div></div>
+    <div class="wbal">
+      <div class="wbal-row"><div><div class="wlab">ওয়ালেট ব্যালেন্স</div><div class="wamt">${amount}</div></div>
+        <button class="weye" onclick="toggleBal()" aria-label="ব্যালেন্স দেখানো বা লুকানো">${eye}</button></div>
+      <div class="wsafe">🛡️ নিরাপদ ও নিশ্চিত লেনদেন</div>
+      <div class="wcoin">৳</div>
     </div>
+    <div class="wq-row card" style="padding:14px 8px">${quick}</div>
     <h2>মাধ্যম বাছাই করুন</h2>
-    <div class="card">${prov}</div>
+    <div class="wprov-row">${provs}</div>
     <h2>সেবাসমূহ</h2>
-    <div class="card">${others}${wrow("#/qr",ICONS.qr,"কিউআর কোড")}</div>
+    <div class="wq-row card" style="padding:14px 8px">${svcs}</div>
+    <h2>সাম্প্রতিক লেনদেন</h2>
+    <div class="card">${txList(U.tx.slice(0,5))}</div>
+    <div class="wsafe-banner"><div><b>নিরাপদ লেনদেন, নিশ্চিন্ত থাকুন</b><div class="muted">আপনার টাকা ১০০% নিরাপদ</div></div></div>
   </div>`;
 }
 function menuView(){
