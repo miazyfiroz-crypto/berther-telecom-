@@ -57,6 +57,11 @@ h2,.head div:first-child>div:first-child,.hdr,.card b,.cstat b{font-family:"Shoh
 <body>
 <div id="app"></div>
 <script>
+window.onerror=function(m,src,line){
+  var el=document.getElementById("app");
+  var box='<div style="padding:18px;font-family:sans-serif;color:#7F1D1D;background:#FFF1F0;margin:14px;border-radius:14px;line-height:1.7"><b>এডমিন প্যানেলে ত্রুটি হয়েছে</b><br>'+String(m)+'<br>লাইন: '+line+'<br><small>এই লেখাটি স্ক্রিনশট নিয়ে পাঠান।</small></div>';
+  if(el) el.innerHTML=box;
+};
 firebase.initializeApp({
   apiKey:"AIzaSyAKTRy6I6wvKKlR96DfHPN7HXbxWcWFD2Q",
   authDomain:"berther-telecom-a81ec.firebaseapp.com",
