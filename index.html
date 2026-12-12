@@ -243,6 +243,11 @@ h2,.wtitle,.mtitle,.hname,.mname,.hnum,.hgreet,.hbadge,.ccard b,.hsum b,.wamt,.q
 <body>
 <div id="app"></div>
 <script>
+window.onerror=function(m,src,line){
+  var el=document.getElementById("app");
+  var box='<div style="padding:18px;font-family:sans-serif;color:#7F1D1D;background:#FFF1F0;margin:14px;border-radius:14px;line-height:1.7"><b>অ্যাপে সমস্যা হয়েছে</b><br>'+String(m)+'<br>লাইন: '+line+'<br><small>এই লেখাটি স্ক্রিনশট নিয়ে পাঠান।</small></div>';
+  if(el) el.innerHTML=box;
+};
 firebase.initializeApp({
   apiKey:"AIzaSyAKTRy6I6wvKKlR96DfHPN7HXbxWcWFD2Q",
   authDomain:"berther-telecom-a81ec.firebaseapp.com",
@@ -630,6 +635,19 @@ function urgentBlock(){
     ||'<div class="muted">এলাকার অ্যাম্বুলেন্স ও হাসপাতালের তথ্য এডমিন যোগ করবে</div>';
   return `<h2 style="margin-top:16px">জরুরি সেবা</h2>${sosCard()}<div class="card">${rows}</div>`;
 }
+function helpRow(){
+  return `<h2 style="margin-top:18px">সহায়তা</h2><div class="card"><div class="hq-row" style="grid-template-columns:repeat(4,1fr)">
+    <a class="hq" href="https://wa.me/8801404908632" target="_blank" rel="noopener"><div class="hq-ico">💬</div><div>হোয়াটসঅ্যাপ</div></a>
+    <a class="hq" href="tel:01404908632"><div class="hq-ico">📞</div><div>কল করুন</div></a>
+    <a class="hq" href="#" onclick="shareApp();return false"><div class="hq-ico">🔗</div><div>শেয়ার করুন</div></a>
+    <a class="hq" href="#/m/about"><div class="hq-ico">ℹ️</div><div>অ্যাপ সম্পর্কে</div></a>
+  </div></div>`;
+}
+function shareApp(){
+  const url="https://miazyfiroz-crypto.github.io/berther-telecom-/";
+  if(navigator.share) navigator.share({title:"সোনালি হিসাব",text:"সোনালি হিসাব অ্যাপটি ব্যবহার করুন",url}).catch(()=>{});
+  else if(navigator.clipboard){ navigator.clipboard.writeText(url); toast("লিংক কপি হয়েছে"); }
+}
 function kycBanner(){
   if(kycOk()) return "";
   const pend=U.kyc&&(U.kyc.status==="pending"||U.kyc.status==="manual_review");
@@ -638,7 +656,7 @@ function kycBanner(){
 function adsBanner(){
   const ads=(U.settings&&U.settings.ads)||[];
   if(!ads.length) return `<div class="card" style="background:linear-gradient(135deg,#1E8E3E,#0B5D2E);color:#fff;text-align:center;border:none"><div style="font-weight:800;font-size:18px">সোনালি হিসাব এ স্বাগতম</div><div style="opacity:.9;margin-top:4px">সব সেবা এক অ্যাপে</div></div>`;
-  return `<div style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:14px">${ads.map(a=>`<a class="an-${esc(a.anim||'none')}" href="${esc(a.link||'#')}" target="_blank" rel="noopener" style="flex:0 0 100%;scroll-snap-align:start;background:#fff;border-radius:20px;overflow:hidden;text-decoration:none;color:#12261A;border:1px solid #E1F0E6">${a.video?`<video src="${esc(a.video)}" controls playsinline muted preload="metadata" style="width:100%;max-height:300px;display:block;background:#000"></video>`:`<img src="${esc(a.img)}" alt="" style="width:100%;max-height:300px;object-fit:contain;display:block;background:#fff">`}<div style="padding:8px 12px;font-weight:600">${esc(a.text||"")}</div></a>`).join("")}</div>`;
+  return `<div style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:14px">${ads.map(a=>`<a class="an-${esc(a.anim||'none')}" href="${esc(a.link||'#')}" target="_blank" rel="noopener" style="flex:0 0 100%;scroll-snap-align:start;background:#fff;border-radius:20px;overflow:hidden;text-decoration:none;color:#12261A;border:1px solid #E1F0E6">${a.video?`<video src="${esc(a.video)}" controls autoplay playsinline muted loop preload="auto" style="width:100%;max-height:300px;display:block;background:#000"></video>`:`<img src="${esc(a.img)}" alt="" style="width:100%;max-height:300px;object-fit:contain;display:block;background:#fff">`}<div style="padding:8px 12px;font-weight:600">${esc(a.text||"")}</div></a>`).join("")}</div>`;
 }
 function homeView(){
   const name=(U.prof&&U.prof.name)||"ব্যবহারকারী";
@@ -669,7 +687,7 @@ function homeView(){
     ${kycBanner()}
     <div class="hq-row card">${quick}</div>
     ${body}
-    <div class="devfoot">ডেভেলপার: <b>ফিরুজ আহমেদ</b><div style="font-size:11px;margin-top:4px;opacity:.8">ফন্ট: Li Sabbir Sorolota — lipighor.com</div></div>
+    ${helpRow()}<div class="devfoot">ডেভেলপার: <b>ফিরুজ আহমেদ</b><div style="font-size:11px;margin-top:4px;opacity:.8">ফন্ট: Li Sabbir Sorolota — lipighor.com</div></div>
   </div>`;
 }
 function cashView(){
